@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0b0a">
+<title>Race Room</title>
+<meta name="claude:search" content="A dark, race-clock styled training app for a two-person HYROX doubles team. Set a team finish target and see where it would have placed in real published results, with the real teams around it and their splits, then plan a race budget, log tests, station splits and rehearsals, and follow a five-phase training plan. Similar to a race timing board plus a training log.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='7' fill='%230a0b0a'/%3E%3Cpath d='M8 30 19 10h6L14 30zm11 0 11-20h4L23 30z' fill='%23ffe600'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,300..800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<a href="#view" class="skip">Skip to content</a>
+<header class="top"><div class="wrap">
+  <div class="hbar"><a class="mark" href="#race" aria-label="Race Room home"><i></i><span>RACE ROOM</span><small>Josh &amp; Anthony · 2028</small></a>
+  <nav class="main" id="navm" aria-label="Main"></nav><div class="sync" id="sync" role="status"></div></div>
+  <div class="trio" id="trio" aria-label="Goal, planned splits and latest rehearsal"></div>
+</div></header>
+<main id="view" class="wrap" tabindex="-1"></main>
+<footer><div class="wrap"><span>Race Room · an independent training project by Josh &amp; Anthony. Not affiliated with or endorsed by HYROX.</span><span>Comparison data: official results.hyrox.com, bundled snapshot.</span><a href="https://maintain.hyrox.com/rulebooks/HYROX_RulebookDoubles_EN.pdf" target="_blank" rel="noopener">Doubles rulebook ↗</a></div></footer>
+<nav class="tabs" id="tabs" aria-label="Sections"></nav>
+<dialog id="dlg" aria-labelledby="mt"><form id="mform" method="dialog" novalidate>
+  <div class="dh"><h2 id="mt"></h2><button type="button" class="x mclose" aria-label="Close">×</button></div>
+  <div id="mf"></div><p id="ferr" role="alert"></p>
+  <div class="dact"><button type="button" class="btn ghost mclose" id="mcancel">Cancel</button><button class="btn y" id="msave">Save</button></div>
+</form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+'use strict';
+const DATASETS = /*__DATA__*/[];
+/*__JS__*/
+})();
+</script>
+</body>
+</html>

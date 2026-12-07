@@ -326,6 +326,111 @@ nav.tabs a,nav.main a{font-family:var(--disp);text-transform:uppercase;letter-sp
 .tc-splits span{letter-spacing:.04em;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tcard .tm b{font-weight:800;font-size:52px;line-height:.95}
 
+/* ===== liquid glass layer ===== */
+:root{--gl:rgba(22,25,22,.58);--gl2:rgba(30,34,30,.62);--glb:rgba(235,232,223,.085);--glh:rgba(235,232,223,.07);--r:20px;--rs:12px}
+html{background:var(--bg)}
+body{background:transparent;position:relative;isolation:isolate}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(38% 32% at 12% 6%,rgba(255,230,0,.075),transparent 70%),
+  radial-gradient(34% 40% at 92% 28%,rgba(150,170,140,.09),transparent 70%),
+  radial-gradient(50% 36% at 40% 104%,rgba(255,230,0,.05),transparent 70%),var(--bg)}
+main{padding:30px 0 48px}
+@media(min-width:900px){main{padding-top:36px}}
+.panel,.target,.fc,.deck>.tcard,.scard,dialog,.absorb,.facts,.note{-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+.panel,.target,.fc{background:linear-gradient(180deg,var(--glh),rgba(235,232,223,0) 38%),var(--gl);border:1px solid var(--glb);border-radius:var(--r);
+  box-shadow:inset 0 1px 0 rgba(235,232,223,.07),0 24px 48px -28px rgba(0,0,0,.85);padding:20px}
+@media(max-width:420px){.panel,.target,.fc{padding:16px;border-radius:18px}}
+.panel+.panel{margin-top:16px}.grid2>*,.racegrid>*{margin-top:0!important}
+.target{background:radial-gradient(90% 70% at 50% 0%,rgba(255,230,0,.06),transparent 70%),linear-gradient(180deg,var(--glh),rgba(235,232,223,0) 38%),var(--gl)}
+header.top{background:rgba(10,11,10,.55);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border-bottom:1px solid var(--glb)}
+.trio{border-top:1px solid var(--glb)}.trio div{border-left-color:var(--glb)}
+nav.tabs{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:4px;border-radius:24px;background:rgba(18,20,18,.62);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+  border:1px solid var(--glb);box-shadow:inset 0 1px 0 rgba(235,232,223,.08),0 18px 40px -12px rgba(0,0,0,.8)}
+nav.tabs a{height:54px;border-radius:18px}
+nav.tabs a[aria-current]{background:rgba(255,230,0,.1)}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+@media(min-width:900px){body{padding-bottom:0}}
+input,select,textarea{background:rgba(235,232,223,.045);border:1px solid rgba(235,232,223,.12);border-radius:var(--rs);transition:border-color .15s,background .15s}
+input:focus,select:focus,textarea:focus{border-color:rgba(255,230,0,.6);background:rgba(235,232,223,.07);outline:none;box-shadow:0 0 0 3px rgba(255,230,0,.14)}
+.btn{border-radius:var(--rs);background:rgba(235,232,223,.07);border:1px solid rgba(235,232,223,.12);box-shadow:inset 0 1px 0 rgba(235,232,223,.06);transition:background .15s,border-color .15s,transform .1s}
+.btn:hover{background:rgba(235,232,223,.11)}.btn:active{transform:scale(.98)}
+.btn.y{background:linear-gradient(180deg,#fff04d,#ffe600 55%,#f0d800);border-color:#ffe600;color:var(--on-y);box-shadow:0 10px 28px -12px rgba(255,230,0,.55),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn.ghost{background:transparent}
+.pill{border-radius:999px;background:rgba(235,232,223,.05);border-color:rgba(235,232,223,.1)}
+.tag{border-radius:999px;padding:5px 9px}
+.nudge{border-radius:16px;background:rgba(235,232,223,.06);border-color:rgba(235,232,223,.12)}
+.facts,.absorb{border-radius:16px;overflow:hidden;background:var(--glb);border-color:var(--glb)}
+.facts div,.absorb>div{background:rgba(20,23,20,.82)}
+.note{border-radius:14px;border:1px solid var(--glb);border-left:3px solid var(--y);background:var(--gl)}
+.note.warn{border-left-color:var(--warn)}
+dialog{background:linear-gradient(180deg,var(--glh),rgba(235,232,223,0) 30%),rgba(18,20,18,.86);border:1px solid var(--glb);border-radius:24px;box-shadow:0 40px 80px -20px rgba(0,0,0,.9),inset 0 1px 0 rgba(235,232,223,.08)}
+dialog::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#toast{border-radius:999px;background:rgba(32,36,31,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-color:var(--glb);bottom:calc(104px + env(safe-area-inset-bottom))}
+@media(min-width:900px){#toast{bottom:28px}}
+.tcard,.scard{border-radius:22px}
+.tcard.me{border-radius:22px}
+hr.rule,.seg,.entry,.sess{border-color:rgba(235,232,223,.07)}
+/* plan timeline: real phase lengths, today marker; dates live on the phase buttons */
+.ptl{position:relative;display:flex;gap:3px;height:10px;margin:14px 0 6px}
+.ptl i{border-radius:999px;background:rgba(235,232,223,.1)}
+.ptl i.past{background:rgba(255,230,0,.35)}.ptl i.cur{background:var(--y);box-shadow:0 0 16px rgba(255,230,0,.5)}
+.ptl b{position:absolute;top:-5px;width:2px;height:20px;background:var(--ink);border-radius:2px;transform:translateX(-1px)}
+.rail{gap:6px;margin:12px 0 0}
+.rail button{border:1px solid var(--glb);border-radius:14px;background:rgba(235,232,223,.04);padding:9px 10px;display:flex;flex-direction:column;gap:2px;color:var(--ink2)}
+.rail button.cur{border-color:rgba(255,230,0,.5);color:var(--ink)}
+.rail button[aria-pressed=true]{background:rgba(255,230,0,.12);color:var(--y);border-color:var(--y)}
+.rail em{font-style:normal;font-size:11px;font-weight:500;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.rail{gap:4px}.rail button{padding:8px 6px;align-items:center}.rail em{display:none}}
+/* projection */
+.fc{margin-bottom:0}
+.fcgrid{display:grid;gap:10px;margin:14px 0 6px;grid-template-columns:1fr 1fr}
+.fcbox{border:1px solid var(--glb);border-radius:16px;padding:12px 14px;background:rgba(235,232,223,.035);display:flex;flex-direction:column;gap:2px}
+.fcbox b{font:800 clamp(34px,8vw,52px)/1 var(--disp)}
+.fcbox.hi{border-color:rgba(255,230,0,.45);background:linear-gradient(180deg,rgba(255,230,0,.09),rgba(255,230,0,.02))}
+.fcbox.hi b{color:var(--y)}
+.fcbox p{margin:4px 0 0}
+.fcgrid .fcbox:nth-child(3){grid-column:1/3}
+@media(min-width:760px){.fcgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.fcgrid .fcbox:nth-child(3){grid-column:auto}}
+.fcchart{margin:10px 0 4px}
+.fcchart svg{width:100%;height:auto;display:block;overflow:visible}
+.fcchart text{fill:var(--ink3);font:500 11px var(--sans)}
+.fcchart .gl{stroke:rgba(235,232,223,.07)}
+.fcchart .goal{stroke:var(--y);stroke-dasharray:5 5;opacity:.75}.fcchart .gt{fill:var(--y);font-weight:700}
+.fcchart .band{fill:rgba(255,230,0,.1)}
+.fcchart .proj{fill:none;stroke:var(--y);stroke-width:2.5;stroke-dasharray:7 5}
+.fcchart .hist{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.fcchart .pt{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.fcchart .end{fill:var(--y);stroke:var(--bg);stroke-width:2}
+.fcchart .now{stroke:rgba(235,232,223,.25)}
+details.why{margin-top:8px;border-top:1px solid var(--glb);padding-top:8px}
+details.why summary{cursor:pointer;color:var(--ink2);font-weight:600;font-size:14px}
+.imp em.sign-s{color:var(--warn)}
+/* budget: today's estimate per segment */
+.seg em.now{display:block;font-style:normal;font-size:12px;font-weight:600;color:var(--y);margin-top:2px}
+.seg em.now.est{color:var(--ink2)}
+/* quick log + impact */
+.fab{position:fixed;z-index:11;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:1px solid #ffe600;
+  background:linear-gradient(180deg,#fff04d,#ffe600 60%,#f0d800);color:var(--on-y);font:600 34px/1 var(--sans);display:grid;place-items:center;
+  box-shadow:0 14px 34px -8px rgba(255,230,0,.55),0 4px 12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5)}
+.fab:active{transform:scale(.95)}
+@media(min-width:900px){.fab{right:28px;bottom:28px}}
+.qprev{min-height:58px;margin:10px 0;padding:12px 14px;border-radius:14px;border:1px dashed rgba(235,232,223,.18);display:flex;flex-direction:column;gap:3px}
+.qprev .warn{color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--glb);background:rgba(235,232,223,.05);border-radius:999px;padding:7px 12px;font-size:13px;color:var(--ink2);min-height:36px}
+.chip:hover{border-color:var(--y);color:var(--ink)}
+.imphead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:600}
+.imp{display:grid;gap:8px;margin-top:12px}
+.imp>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 14px;border-radius:14px;border:1px solid var(--glb);background:rgba(235,232,223,.04)}
+.imp>div.good{border-color:rgba(207,224,122,.4)}.imp>div.bad{border-color:rgba(255,138,102,.45)}
+.imp span{grid-column:1/3;font-size:12px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.imp b{font:700 20px/1.2 var(--disp)}
+.imp em{font:700 17px/1.2 var(--disp);font-style:normal;align-self:end}
+@media(prefers-reduced-transparency:reduce){.panel,.target,.fc,dialog,nav.tabs,header.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--s1)}}
+
+[hidden]{display:none!important}
+.grid2{align-items:start}
+
 </style>
 </head>
 <body>
@@ -343,6 +448,7 @@ nav.tabs a,nav.main a{font-family:var(--disp);text-transform:uppercase;letter-sp
   <div id="mf"></div><p id="ferr" role="alert"></p>
   <div class="dact"><button type="button" class="btn ghost mclose" id="mcancel">Cancel</button><button class="btn y" id="msave">Save</button></div>
 </form></dialog>
+<button class="fab" data-act="quick" aria-label="Quick log" title="Quick log">+</button>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 (() => {
@@ -475,6 +581,181 @@ const WORKOUT = {
   ],
 };
 
+// ---------- model: today's level from the log, its trend, and a race-day projection ----------
+// Everything here is derived from your own entries plus the real published splits; nothing is stored.
+const RUN_RULE = 1.15;   // only when no race run is logged: race km ≈ slower partner's 5 km pace × 1.15 (rule of thumb, labelled)
+const TAU = 120;         // days: the observed improvement rate is assumed to fade, halving about every 12 weeks
+const KNN = 25;          // real teams used to fill segments you have not measured
+const SEGS = [...[...Array(8)].flatMap((_, i) => [{kind: 'runs', i, id: 'runs' + i}, {kind: 'st', i, id: 'st' + i}]), {kind: 'rox', id: 'rox'}];
+const segOf = (x, g) => g.kind === 'rox' ? x.rox : x[g.kind][g.i];
+const segName = g => g.kind === 'rox' ? 'Roxzone' : g.kind === 'st' ? STATIONS[g.i].name : `Run ${g.i + 1}`;
+const BENCH_FOR = g => g.kind === 'runs' ? ['five', 'loaded'] : g.kind === 'st' ? ({0: ['ski'], 4: ['row'], 7: ['wall']})[g.i] || [] : [];
+const SRC = {rehearsal: 'measured in a rehearsal', split: 'measured team split', derived: 'from 5 km tests (rule of thumb)', pattern: 'filled from similar real teams', plan: 'your plan'};
+
+const pool = ev => ev._pool || (ev._pool = (() => {
+  const P = ev.list.filter(x => full(x.runs) && full(x.st) && Number.isFinite(x.rox));
+  const sd = SEGS.map(g => { const v = P.map(x => segOf(x, g)), m = sum(v) / v.length; return Math.sqrt(sum(v.map(y => (y - m) ** 2)) / v.length) || 1 });
+  return {P, sd};
+})());
+const perfDates = s => [...new Set([...s.bench, ...s.team, ...s.sims].map(e => e.date))].sort();
+const ord2 = (d, c) => d + ':' + String(Math.max(0, Math.round(c || 0))).padStart(15, '0');
+const byTime = (a, b) => a.date.localeCompare(b.date) || a.created - b.created;
+
+// Your level as of a date: measured segments first, then 5 km-derived runs, then the closest real teams for the rest.
+function estimate(s, d, ev = EV[s.cmp]) {
+  const known = {}, cons = [];
+  const put = (id, v, date, src, created = 0) => { if (Number.isFinite(v)) known[id] = {v, date, src, at: ord2(date, created)} };
+  const S = s.sims.filter(e => e.date <= d).sort(byTime), T = s.team.filter(e => e.date <= d);
+  for (const e of [...S.map(x => ({...x, _k: 'sim'})), ...T.map(x => ({...x, _k: 'team'}))].sort(byTime)) {
+    if (e._k === 'team') { put('st' + e.key, e.value, e.date, 'split', e.created); if (e.next && +e.key < 7) put('runs' + (+e.key + 1), e.next, e.date, 'split', e.created); continue }
+    (e.runs || []).forEach((v, i) => put('runs' + i, v, e.date, 'rehearsal', e.created));
+    (e.st || []).forEach((v, i) => put('st' + i, v, e.date, 'rehearsal', e.created));
+    put('rox', e.parts[2], e.date, 'rehearsal', e.created);
+    const rs = e.runs && full(e.runs), ss = e.st && full(e.st);
+    if (!rs && Number.isFinite(e.parts[0])) cons.push({group: 'runs', v: e.parts[0], date: e.date});
+    if (!ss && Number.isFinite(e.parts[1])) cons.push({group: 'st', v: e.parts[1], date: e.date});
+    if (isT(e.total) && !e.parts.some(Number.isFinite)) cons.push({group: 'all', v: e.total, date: e.date});
+  }
+  // benchmarks logged after a measured split scale it (same athletes, same test, later date)
+  const benchAt = (who, k, at, after) => benchOf(s, who, k).filter(b => b.date <= d && (after ? ord2(b.date, b.created) > at : ord2(b.date, b.created) <= at)).at(-1) || null;
+  for (const g of SEGS) {
+    const m = known[g.id]; if (!m) continue;
+    const fs = [];
+    for (const k of BENCH_FOR(g)) for (const who of NAMES) {
+      const later = benchAt(who, k, m.at, true), before = benchAt(who, k, m.at, false) || benchOf(s, who, k)[0];
+      if (later && before && later !== before) fs.push(later.value / before.value);
+    }
+    if (fs.length) { const f = Math.min(1.1, Math.max(0.85, sum(fs) / fs.length)); if (Math.abs(f - 1) > 0.001) { m.v = Math.round(m.v * f); m.adj = f } }
+  }
+  if (!SEGS.some(g => g.kind === 'runs' && known[g.id])) {
+    const fives = NAMES.map(n => benchOf(s, n, 'five').filter(b => b.date <= d).at(-1)).filter(Boolean);
+    if (fives.length) { const slow = fives.reduce((a, b) => b.value > a.value ? b : a); const v = Math.round(slow.value / 5 * RUN_RULE);
+      for (let i = 0; i < 8; i++) known['runs' + i] = {v, date: slow.date, src: 'derived', who: slow.who, partial: fives.length < 2} }
+  }
+  const ids = Object.keys(known);
+  if (!ids.length) return null;
+  const {P, sd} = pool(ev), kn = SEGS.map((g, j) => known[g.id] ? j : -1).filter(j => j >= 0);
+  const near = P.map(x => ({x, d: sum(kn.map(j => ((segOf(x, SEGS[j]) - known[SEGS[j].id].v) / sd[j]) ** 2)) / kn.length})).sort((a, b) => a.d - b.d).slice(0, KNN).map(o => o.x);
+  const segs = SEGS.map(g => known[g.id] ? {...g, ...known[g.id]} : {...g, v: Math.round(median(near.map(x => segOf(x, g)))), src: 'pattern', date: null});
+  // a later totals-only rehearsal rescales whatever it did not measure directly
+  for (const c of cons.sort((a, b) => a.date.localeCompare(b.date))) {
+    const inG = segs.filter(g => c.group === 'all' || g.kind === c.group), fixed = inG.filter(g => g.date && g.date >= c.date), free = inG.filter(g => !(g.date && g.date >= c.date));
+    const fsum = sum(free.map(g => g.v)), f = (c.v - sum(fixed.map(g => g.v))) / fsum;
+    if (fsum > 0 && f > 0.7 && f < 1.3) for (const g of free) { g.v = Math.round(g.v * f); g.date = c.date; if (g.src === 'pattern' || g.src === 'plan') g.src = 'rehearsal'; g.scaled = true }
+  }
+  const n = src => segs.filter(g => g.src === src).length;
+  return {segs, total: sum(segs.map(g => g.v)), near, counts: {measured: n('rehearsal') + n('split'), derived: n('derived'), pattern: n('pattern')}, asOf: d};
+}
+
+// Trend over dated estimates (needs two points at least 14 days apart, within the last 6 months).
+function trendOf(s, today = localDate()) {
+  const pts = perfDates(s).filter(d => d <= today).slice(-40).map(d => ({d, e: estimate(s, d)})).filter(p => p.e).map(p => ({d: p.d, t: p.e.total}));
+  const last = pts.at(-1); if (!last) return {pts, ok: false};
+  const win = pts.filter(p => days(last.d, p.d) <= 183), span = win.length ? days(last.d, win[0].d) : 0;
+  if (win.length < 2 || span < 21) return {pts, ok: false, why: pts.length < 2 ? 'one dated result so far' : 'results span less than 3 weeks'};
+  // median of pairwise slopes (Theil–Sen): one odd result cannot swing it; capped at 2% of today's level per month
+  const sl = []; for (let i = 0; i < win.length; i++) for (let j = i + 1; j < win.length; j++) { const dx = days(win[j].d, win[i].d); if (dx >= 7) sl.push((win[j].t - win[i].t) / dx) }
+  if (!sl.length) return {pts, ok: false, why: 'results too close together'};
+  const cap = 0.02 * last.t / 30.4, raw = median(sl), slope = Math.max(-cap, raw);
+  return {pts, ok: true, slope, capped: raw < -cap, span, n: win.length};
+}
+const raceDay = s => s.race.date || '2028-01-01';
+const _pm = new WeakMap();
+function project(s, today) {
+  if (today) return projectAt(s, today);
+  const d = localDate(), c = _pm.get(s); if (c && c.d === d) return c.v;
+  const v = projectAt(s, d); _pm.set(s, {d, v}); return v;
+}
+function projectAt(s, today) {
+  const now = estimate(s, today); if (!now) return null;
+  const tr = trendOf(s, today), D = Math.max(0, days(raceDay(s), today));
+  let gain = 0;
+  if (tr.ok && tr.slope < 0) gain = Math.max(-0.1 * now.total, tr.slope * TAU * (1 - Math.exp(-D / TAU)));
+  const r = x => Math.round(x);
+  return {now, tr, D, proj: r(now.total + gain), lo: r(now.total + Math.max(-0.13 * now.total, gain * 1.5)), hi: r(now.total + gain * 0.5), gain: r(gain), improving: gain < 0};
+}
+
+// Toronto 2028 field: the two latest complete Toronto fields give growth per year; finishing-time shape held as 2025/2026.
+function field28(s) {
+  const F = DATASETS.filter(d => d.complete).map(d => ({d, y: +(d.label.match(/(\d{4})/) || [])[1]})).filter(o => o.y).sort((a, b) => a.y - b.y);
+  if (F.length < 2) return null;
+  const a = F.at(-2), b = F.at(-1), yr = +raceDay(s).slice(0, 4), per = (b.d.list.length - a.d.list.length) / (b.y - a.y);
+  return {a: a.d, b: b.d, ya: a.y, yb: b.y, yr, per: Math.round(per), N: Math.max(b.d.list.length, Math.round(b.d.list.length + per * (yr - b.y)))};
+}
+function place28(s, t, tlo = t, thi = t) { // range covers the time range, both finishing-time spreads, and growth vs no growth
+  const f = field28(s); if (!f) return null;
+  const frac = (ev, x) => ev.list.filter(y => y.total < x).length / ev.list.length;
+  const c = [tlo, thi].flatMap(x => [frac(f.a, x), frac(f.b, x)]).flatMap(p => [f.b.list.length, f.N].map(N => 1 + Math.round(p * N)));
+  return {...f, place: 1 + Math.round(frac(f.b, t) * f.N), lo: Math.min(...c), hi: Math.max(...c)};
+}
+
+// A compact picture of what the log says, for "what changed" after a save.
+function snapshot(s) {
+  const p = project(s), pbs = {}, met = {};
+  for (const n of NAMES) for (const m of METRICS) { const a = benchOf(s, n, m.k); if (a.length) { pbs[n + m.k] = Math.min(...a.map(b => b.value)); met[n + m.k] = pbs[n + m.k] <= s.targets[n][m.k] } }
+  const c = currentPhase(s), wk = weekStart(localDate());
+  return {p, now: p?.now.total ?? null, proj: p?.proj ?? null, pl28: p ? place28(s, p.proj, p.lo, p.hi) : null, pl: p ? placement(EV[s.cmp], p.now.total) : null,
+    pbs, met, phase: c, check: PHASES[c].check.f(s), week: Object.fromEntries([...NAMES, 'Team'].map(n => [n, s.logs.filter(l => l.who === n && l.date >= wk).length]))};
+}
+function impact(before, after, s, added) {
+  const out = [], d = (a, b) => b - a;
+  if (after.proj != null && before.proj == null) out.push({k: 'Projection unlocked', v: `Race day ${fmt(after.proj)}`, good: true});
+  else if (after.proj != null && after.proj !== before.proj) out.push({k: 'Projected race day', v: `${fmt(before.proj)} → ${fmt(after.proj)}`, delta: d(before.proj, after.proj)});
+  if (after.now != null && before.now != null && after.now !== before.now) out.push({k: 'Your level today', v: `${fmt(before.now)} → ${fmt(after.now)}`, delta: d(before.now, after.now)});
+  if (after.pl28 && (!before.pl28 || after.pl28.place !== before.pl28.place)) out.push({k: `Projected place · Toronto ${after.pl28.yr}`, v: before.pl28 ? `~#${before.pl28.place} → ~#${after.pl28.place}` : `~#${after.pl28.place} of ~${nfmt(after.pl28.N)}`, delta: before.pl28 ? after.pl28.place - before.pl28.place : null, unit: 'place'});
+  for (const n of NAMES) for (const m of METRICS) {
+    const k = n + m.k, a = before.pbs[k], b = after.pbs[k];
+    if (b != null && (a == null || b < a)) out.push({k: a == null ? `First ${m.name} · ${n}` : `Personal best · ${n}`, v: a == null ? fmt(b) : `${m.name} ${fmt(b)} (${sfmt(b - a)})`, good: true});
+    if (after.met[k] && !before.met[k]) out.push({k: `Target met · ${n}`, v: `${m.name} under ${fmt(s.targets[n][m.k])}`, good: true});
+  }
+  if (added && added.kind === 'team') {
+    const i = +added.e.key, b = s.plan.st[i], v = added.e.value;
+    out.push({k: `${STATIONS[i].name} vs budget`, v: `${fmt(v)} vs ${fmt(b)} · ${v <= b ? fmt(b - v) + ' inside budget' : fmt(v - b) + ' over budget'}`, good: v <= b, bad: v > b});
+  }
+  if (after.check && !before.check && after.phase === before.phase) out.push({k: `Checkpoint met · ${PHASES[after.phase].name}`, v: after.phase < 4 ? `Ready for ${PHASES[after.phase + 1].name}` : 'Ready to race', good: true});
+  if (added && added.kind === 'logs') { const w = added.e.who; out.push({k: `This week · ${w}`, v: `${after.week[w]} session${after.week[w] === 1 ? '' : 's'} logged`}) }
+  return out;
+}
+
+// Quick log: "Anthony 5k 21:30", "sled push 2:05 then 4:20", "full sim 1:08:40", "Josh 45 min easy run yesterday".
+const ST_RX = [/\bski/, /sled\s*push|\bpush\b/, /sled\s*pull|\bpull\b/, /burpee|\bbbj\b|broad\s*jump/, /\brow/, /farmer|\bcarry\b/, /lunge|sandbag/, /wall\s*-?\s*balls?|\bwb\b/];
+function parseQuick(raw) {
+  const t = ' ' + String(raw || '').toLowerCase().replace(/[,;]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  if (!t.trim()) return null;
+  const who = /\b(both|team|we|us|together)\b/.test(t) ? 'Team' : /\bjosh\b/.test(t) ? 'Josh' : /\banthony\b|\bant\b/.test(t) ? 'Anthony' : null;
+  const ago = t.match(/\b(\d{1,2}) days? ago\b/), date = /yesterday/.test(t) ? addDays(localDate(), -1) : ago ? addDays(localDate(), -+ago[1]) : localDate();
+  let times; try { times = [...t.matchAll(/(?<![\d:])(\d{1,2}:\d{2}(?::\d{2})?)(?![\d:])/g)].map(m => parseTime(m[1])) } catch (e) { return {err: e.message} }
+  const mins = t.match(/(?<![\d:])(\d{1,4})\s*(?:min|mins|minutes|m)\b/);
+  const st = ST_RX.findIndex(r => r.test(t));
+  const five = /\b5\s*k\b|\b5\s*km\b|five\s*k/.test(t), loaded = /loaded|after (?:a )?station|compromised/.test(t);
+  const reh = /rehearsal|\bsim\b|simulation|full (?:race|hyrox)|mock race|race sim/.test(t);
+  const base = {id: uid(), date, created: Date.now(), note: String(raw).trim().slice(0, 550)};
+  if (reh && times.length) return {kind: 'sims', e: {...base, parts: [null, null, null], total: Math.max(...times)}, label: `Team · race rehearsal · ${fmt(Math.max(...times))}`};
+  if ((five || loaded) && times.length) {
+    if (!NAMES.includes(who)) return {err: 'Who ran it? Add Josh or Anthony.'};
+    const key = five ? 'five' : 'loaded';
+    return {kind: 'bench', e: {...base, who, key, value: times[0]}, label: `${who} · ${METRICS.find(m => m.k === key).name} · ${fmt(times[0])}`};
+  }
+  if (st >= 0 && times.length) {
+    const solo = NAMES.includes(who), k = STATIONS[st].k, v = times[0];
+    const benchKey = k === 'ski' ? 'ski' : k === 'row' ? 'row' : k === 'wb' ? 'wall' : null;
+    const isBench = benchKey && solo && (/\b500\b/.test(t) || /\b25\b/.test(t) || v < (benchKey === 'wall' ? 150 : 200));
+    if (isBench) return {kind: 'bench', e: {...base, who, key: benchKey, value: v}, label: `${who} · ${METRICS.find(m => m.k === benchKey).name} · ${fmt(v)}`};
+    const next = times[1];
+    return {kind: 'team', e: {...base, key: String(st), value: v, ...(next ? {next} : {}), opener: s0().hand[st].opener, share: s0().hand[st].share},
+      label: `Team · ${STATIONS[st].name} · ${fmt(v)}${next ? ` + next km ${fmt(next)}` : ''}`};
+  }
+  if (mins && !times.length) {
+    const m = +mins[1]; if (m < 1 || m > 1440) return {err: 'Minutes must be 1–1440.'};
+    let title = String(raw).replace(/\b(josh|anthony|both|team|together|we|us|yesterday|today|\d+ days? ago)\b/gi, '').replace(/(\d{1,4})\s*(min|mins|minutes|m)\b/i, '').replace(/\s+/g, ' ').trim();
+    title = title ? title[0].toUpperCase() + title.slice(1, 80) : 'Training session';
+    return {kind: 'logs', e: {...base, note: '', who: who || 'Team', title, minutes: m}, label: `${who || 'Team'} · ${title} · ${m} min`};
+  }
+  if (times.length) return {err: 'Got a time, but not what it was for. Try “Anthony 5k 21:30” or “sled push 2:05”.'};
+  return {err: 'Add a time (21:30) or minutes (45 min).'};
+}
+const s0 = () => state;
+
 // ---------- utilities ----------
 const $ = s => document.querySelector(s);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -597,8 +878,9 @@ const CLEAN = {
     const runs = arr(e.runs, 8), st = arr(e.st, 8), parts = arr(e.parts, 3) || [null, null, null];
     if (runs && runs.every(Number.isFinite)) parts[0] = sum(runs);
     if (st && st.every(Number.isFinite)) parts[1] = sum(st);
-    if (!parts.some(Number.isFinite) && !(runs || []).some(Number.isFinite) && !(st || []).some(Number.isFinite)) return null;
-    return {...b, parts, ...(runs ? {runs} : {}), ...(st ? {st} : {})};
+    const total = isT(e.total) ? e.total : null;
+    if (!parts.some(Number.isFinite) && !(runs || []).some(Number.isFinite) && !(st || []).some(Number.isFinite) && !total) return null;
+    return {...b, parts, ...(runs ? {runs} : {}), ...(st ? {st} : {}), ...(total ? {total} : {})};
   },
 };
 const KINDS = ['logs', 'bench', 'team', 'sims'];
@@ -782,7 +1064,7 @@ function simView(r) {
   if (!r) return null;
   const runs = r.runs || null, st = r.st || null;
   const runSum = runs && full(runs) ? sum(runs) : r.parts[0], stSum = st && full(st) ? sum(st) : r.parts[1], rox = r.parts[2];
-  const total = [runSum, stSum, rox].every(Number.isFinite) ? runSum + stSum + rox : null;
+  const total = [runSum, stSum, rox].every(Number.isFinite) ? runSum + stSum + rox : isT(r.total) ? r.total : null;
   return {...r, runSum, stSum, rox, total, detail: !!(runs && full(runs) && st && full(st))};
 }
 const sims = s => [...(s.sims || [])].sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created).map(simView);
@@ -882,7 +1164,8 @@ function viewRace() {
   const cov = ev.complete ? `Complete field · ${nfmt(ev.list.length)} ranked teams${ev.removed.length ? ` (${ev.removed.length} duplicate entry counted once)` : ''}`
     : `Partial snapshot · places 1–${ev.covered} of ${nfmt(ev.published)} published`;
   return `<h1 class="sr" style="position:absolute;left:-999px">Race Room</h1>
-  <div class="racegrid">
+  ${forecastPanel()}
+  <div class="racegrid sec">
     <section class="target ga-t" aria-label="Team finish target">
       <div class="row between"><span class="k">Team finish target · Men’s Open Doubles</span>${s.race.date ? `<span class="tag">${esc(dayLabel(s.race.date))}</span>` : '<span class="tag">2028</span>'}</div>
       ${clock}
@@ -1121,6 +1404,7 @@ function fitOpen(s, ev) { // scale open segments to fill the goal; never below t
 }
 function viewBudget() {
   const s = state, ev = EV[s.cmp], m = budgetModel(s, ev), ps = planSum(s), g = refGroup(ev, s.goal), sim = latestFull(s);
+  const est = project(s)?.now, estOf = Object.fromEntries((est?.segs || []).map(x => [x.id, x]));
   const need = s.goal - m.locked;
   const seg = x => {
     const id = x.kind === 'rox' ? 'rox' : x.kind + x.i, isSt = x.kind === 'st';
@@ -1130,7 +1414,8 @@ function viewBudget() {
     const rk = splitRank(ev, x.kind, x.i, x.v), cl = closestSplit(ev, x.kind, x.i, x.v, 1)[0];
     const agr = isSt ? agSplitRank(ev, x.i, x.v, s.profile.teamAge) : null;
     const ref = `${refV ? `Teams near ${fmt(s.goal)}: ${fmt(refV)} median. ` : ''}${ev.complete ? (isSt ? `Would be ${ord(rk.pos)} fastest of ${rk.of} published ${esc(STATIONS[x.i].name)} splits` : `${ord(rk.pos)} of ${rk.of} published ${x.kind === 'rox' ? 'Roxzone totals' : 'run ' + (x.i + 1) + ' splits'} (no official place for this split)`) + (agr ? `; AG ${esc(s.profile.teamAge)} station position ${agr.pos}/${agr.of}` : '') + '. ' : ''}${cl ? `Closest real: #${cl.x.place} ${esc(cl.x.a.split(' ').at(-1))}/${esc(cl.x.b.split(' ').at(-1))} ${fmt(cl.v)}, finished ${fmt(cl.x.total)}.` : ''}`;
-    return `<div class="seg ${isSt ? 'station' : ''} ${x.lock ? 'locked' : ''}"><div class="lab"><b>${esc(name)}</b><span>${esc(spec)}</span></div>
+    const e = estOf[id], nowTxt = e ? `<em class="now ${e.src === 'pattern' ? 'est' : ''}" title="${esc(SRC[e.src])}">Now ~${fmt(e.v)} · ${e.src === 'pattern' ? 'estimate' : e.src === 'derived' ? 'from 5 km' : 'measured'}${e.v <= x.v ? ' ✓' : ' · ' + fmt(e.v - x.v) + ' to find'}</em>` : '';
+    return `<div class="seg ${isSt ? 'station' : ''} ${x.lock ? 'locked' : ''}"><div class="lab"><b>${esc(name)}</b><span>${esc(spec)}</span>${nowTxt}</div>
       <input aria-label="${esc(name)} budget" value="${fmt(x.v)}" data-seg="${id}" inputmode="numeric" autocomplete="off">
       <button class="lock" data-act="lock:${id}" aria-pressed="${x.lock}" aria-label="${x.lock ? 'Unlock' : 'Lock'} ${esc(name)}">${svg(x.lock ? 'lock' : 'open')}</button>
       <div class="ref">${ref}</div>${isSt ? handover(x.i) : ''}</div>`;
@@ -1171,6 +1456,56 @@ function handover(i) {
     ${act('team:' + i, 'Log a team split', 'btn sm')}</details>`;
 }
 
+
+// ----- Projection (race page) -----
+function forecastPanel() {
+  const s = state, p = project(s), ev = EV[s.cmp];
+  if (!p) return `<section class="panel fc" aria-label="Race-day projection"><div class="row between"><h2>Race-day projection</h2><span class="tag plan">Waiting for data</span></div>
+    <p class="muted">Log one result and Race Room works out where you are today, where the trend points on race day, and the place that would earn at Toronto ${raceDay(s).slice(0, 4)}: a 5 km test, a station split or a rehearsal all count.</p>
+    <div class="row">${act('quick', 'Quick log', 'btn y')}<span class="small dim">e.g. “Anthony 5k 21:30”</span></div></section>`;
+  const Pn = placement(ev, p.now.total), P28 = place28(s, p.proj, p.lo, p.hi), c = p.now.counts, gap = p.proj - s.goal;
+  const rate = p.tr.ok ? -p.tr.slope * 30.4 : null;
+  const built = [c.measured && `${c.measured} measured`, c.derived && `${c.derived} runs from 5 km tests`, c.pattern && `${c.pattern} filled from the ${KNN} ${esc(ev.label)} teams most like you`].filter(Boolean).join(' · ');
+  return `<section class="panel fc" aria-label="Race-day projection">
+  <div class="row between"><h2>Race-day projection</h2><span class="tag plan">Projection · not a result</span></div>
+  <div class="fcgrid">
+    <div class="fcbox"><span class="k">Today</span><b class="num">${fmt(p.now.total)}</b>
+      <p class="small">${Pn.exact ? `#${Pn.place} of ${nfmt(Pn.of)}` : `#${Pn.min}+`} at ${esc(ev.label)}</p></div>
+    <div class="fcbox hi"><span class="k">Race day · ${esc(dayLabel(raceDay(s)))}${s.race.date ? '' : ' (date not set)'}</span><b class="num">${fmt(p.proj)}</b>
+      <p class="small">${p.improving ? `likely ${fmt(p.lo)}–${fmt(p.hi)}` : 'if nothing changes'} · <span class="${gap <= 0 ? 'sign-f' : ''}">${gap === 0 ? 'on goal' : fmt(Math.abs(gap)) + (gap < 0 ? ' under' : ' over') + ' goal'}</span></p></div>
+    ${P28 ? `<div class="fcbox"><span class="k">Place · Toronto ${P28.yr} (projected field)</span><b class="num">~#${nfmt(P28.place)}</b>
+      <p class="small">range #${nfmt(P28.lo)}–#${nfmt(P28.hi)} of ~${nfmt(P28.N)} teams</p></div>` : ''}
+  </div>
+  ${fcChart(p, s)}
+  <p class="small muted">${p.tr.ok ? (rate > 0 ? `Improving about <b>${fmt(Math.round(rate))} per month</b> across ${p.tr.n} dated results${p.tr.capped ? ' (capped: the raw trend is steeper than 2% a month, which rarely lasts)' : ''}; the model lets that rate fade (halving every ~12 weeks) and caps the total gain at 10%.` : `No improvement in the last ${p.tr.n} dated results, so race day is held at today’s level.`) : `Trend not available yet (${esc(p.tr.why || 'needs more results')}); race day is held at today’s level. Retest in 3+ weeks to unlock it.`}</p>
+  <details class="why"><summary>How this is worked out</summary>
+    <p class="small muted">Today: ${built}. Segments you measured win; a later benchmark of the same test scales an older split. ${c.derived ? `Runs without a logged race km use the slower partner’s latest 5 km pace × ${RUN_RULE} (rule of thumb). ` : ''}Everything else is the median of the ${KNN} real teams whose published splits are closest to yours.</p>
+    ${P28 ? `<p class="small muted">Toronto ${P28.yr}: the field grew ${nfmt(P28.a.list.length)} → ${nfmt(P28.b.list.length)} teams (${P28.ya}→${P28.yb}); assumed +${nfmt(P28.per)} per year to ~${nfmt(P28.N)}. Finishing-time spread held as ${P28.ya} and ${P28.yb} (top-quarter times moved under ±1.5% between them). The range covers both spreads and no further growth.</p>` : ''}
+    <p class="tiny dim">Gives no official place. Real 2028 results will differ.</p></details>
+</section>`;
+}
+function fcChart(p, s) {
+  const today = localDate(), race = raceDay(s), pts = p.tr.pts.filter(x => x.d < today).concat([{d: today, t: p.now.total}]);
+  const x0 = pts[0].d < addDays(today, -21) ? pts[0].d : addDays(today, -21), span = Math.max(1, days(race, x0));
+  const g = x => p.improving ? Math.max(-0.1 * p.now.total, p.tr.slope * TAU * (1 - Math.exp(-x / TAU))) : 0;
+  const D = Math.max(0, days(race, today)), steps = 32, curve = k => [...Array(steps + 1)].map((_, i) => { const x = D * i / steps; return [x, p.now.total + g(x) * k] });
+  const ys = [...pts.map(q => q.t), p.lo, p.hi, p.now.total, s.goal], lo = Math.min(...ys) - 60, hi = Math.max(...ys) + 60;
+  const W = Math.round(Math.min(1200, Math.max(300, ($('#view')?.clientWidth || 640) - 44))), H = W < 520 ? 170 : 210, L = 50, R = 14, T = 12, B = 26, X = d => L + days(d, x0) / span * (W - L - R), Xn = x => X(today) + x / span * (W - L - R), Y = t => T + (t - lo) / (hi - lo) * (H - T - B);
+  const line = a => a.map(([x, t], i) => `${i ? 'L' : 'M'}${Xn(x).toFixed(1)},${Y(t).toFixed(1)}`).join('');
+  const band = p.improving ? line(curve(1.5)) + curve(0.5).reverse().map(([x, t]) => `L${Xn(x).toFixed(1)},${Y(t).toFixed(1)}`).join('') + 'Z' : '';
+  const ticks = [lo + 60, (lo + hi) / 2, hi - 60].map(t => Math.round(t / 30) * 30);
+  return `<figure class="fcchart" aria-label="Your estimated finish over time and the projection to race day"><svg viewBox="0 0 ${W} ${H}" role="img">
+    ${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" class="gl"/><text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end">${fmt(t)}</text>`).join('')}
+    <line x1="${L}" x2="${W - R}" y1="${Y(s.goal)}" y2="${Y(s.goal)}" class="goal"/><text x="${W - R}" y="${Y(s.goal) - 5}" text-anchor="end" class="gt">GOAL ${fmt(s.goal)}</text>
+    ${band ? `<path d="${band}" class="band"/>` : ''}<path d="${line(curve(1))}" class="proj"/>
+    <path d="${pts.map((q, i) => `${i ? 'L' : 'M'}${X(q.d).toFixed(1)},${Y(q.t).toFixed(1)}`).join('')}" class="hist"/>
+    ${pts.map(q => `<circle cx="${X(q.d).toFixed(1)}" cy="${Y(q.t).toFixed(1)}" r="3.5" class="pt"><title>${esc(shortDay(q.d))}: ${fmt(q.t)}</title></circle>`).join('')}
+    <circle cx="${Xn(D).toFixed(1)}" cy="${Y(p.proj).toFixed(1)}" r="5" class="end"/>
+    <line x1="${X(today)}" x2="${X(today)}" y1="${T}" y2="${H - B}" class="now"/>
+    <text x="${X(today)}" y="${H - 8}" text-anchor="middle">Today</text><text x="${L}" y="${H - 8}">${esc(shortDay(x0))}</text><text x="${W - R}" y="${H - 8}" text-anchor="end">Race ${esc(shortDay(race))}</text>
+  </svg></figure>`;
+}
+
 // ----- Athletes -----
 function spark(a) {
   if (a.length < 2) return '';
@@ -1201,13 +1536,15 @@ function viewAthletes() {
 function viewPlan() {
   const s = state, c = currentPhase(s), i = ui.phaseView ?? c, P = PHASES[i], w = phaseWindows(s);
   const dated = w.length > 2;
-  const tl = dated ? `<div class="timeline">${w.map(x => `<div class="${x.i === c ? 'cur' : ''}" style="flex:${Math.max(1, days(x.to || x.from, x.from))}">${PHASES[x.i].name}</div>`).join('')}</div>
-    <p class="tiny dim">${w.map(x => `${PHASES[x.i].name}: ${shortDay(x.from)}–${x.to ? shortDay(x.to) : '…'}`).join(' · ')}</p>` : '<p class="small muted">Set the 2028 race date in Setup to schedule Build, Race prep and Taper backward from race day (24, 8 and 2 weeks out).</p>';
+  const tot = dated ? Math.max(1, days(w.at(-1).to, w[0].from)) : 1, nowPct = dated ? Math.min(100, Math.max(0, days(localDate(), w[0].from) / tot * 100)) : 0;
+  const tl = dated ? `<div class="ptl" aria-hidden="true">${w.map(x => `<i class="${x.i === c ? 'cur' : x.i < c ? 'past' : ''}" style="flex:${Math.max(1, days(x.to || x.from, x.from))}"></i>`).join('')}<b style="left:${nowPct.toFixed(1)}%"></b></div>
+    <p class="tiny dim">${Math.max(0, days(s.race.date, localDate()))} days to race day · bar widths are real phase lengths</p>` : '<p class="small muted">Set the 2028 race date in Setup to schedule Build, Race prep and Taper backward from race day (24, 8 and 2 weeks out).</p>';
+  const winOf = k => w.find(x => x.i === k);
   const ck = P.check.f(s);
   const ath = n => soloPlan(s, i, n).map(x => `<div class="sess"><span class="d">${esc(n)}</span><div><h4>${esc(x.t)} · ${x.min} min</h4><p class="small muted">${esc(x.text)}</p>${x.sub ? `<p class="tiny dim">${esc(x.sub)}</p>` : ''}</div></div>`).join('');
   return `<h1>Training plan</h1><p class="lede">Five phases from your first test to race day. Each week: individual work shaped by your onboarding answers, a partner session, a retest rhythm and a checkpoint measured from your records.</p>
   <section class="panel sec"><div class="row between"><h3>${s.race.date ? 'Race ' + esc(dayLabel(s.race.date)) + (s.race.city ? ' · ' + esc(s.race.city) : '') : 'Race date not set'}</h3><a class="link" href="#setup">Setup</a></div>${tl}
-  <div class="rail" role="group" aria-label="Phases">${PHASES.map((p, k) => `<button class="${k === c ? 'cur' : ''}" data-act="phase:${k}" aria-pressed="${k === i}" aria-label="${p.name}"><span class="lg">${p.name}</span><span class="sm">${['Test', 'Base', 'Build', 'Prep', 'Taper'][k]}</span></button>`).join('')}</div></section>
+  <div class="rail" role="group" aria-label="Phases">${PHASES.map((p, k) => `<button class="${k === c ? 'cur' : ''}" data-act="phase:${k}" aria-pressed="${k === i}" aria-label="${p.name}"><span class="lg">${p.name}</span><span class="sm">${['Test', 'Base', 'Build', 'Prep', 'Taper'][k]}</span>${winOf(k) && dated ? `<em>${esc(shortDay(winOf(k).from))}${winOf(k).to ? '–' + esc(shortDay(winOf(k).to)) : ''}</em>` : ''}</button>`).join('')}</div></section>
   <div class="grid2 sec"><section class="panel"><div class="row between"><h2>${P.name}</h2>${i === c ? '<span class="tag y">Current</span>' : act('setphase:' + i, 'Make current', 'btn sm')}</div>
   <p class="muted">${esc(P.window)} · ${esc(P.aim)}</p><hr class="rule"><h3>Week template</h3>
   ${ath('Josh')}${ath('Anthony')}
@@ -1308,13 +1645,20 @@ function openForm(kind, arg, extra = {}) {
   } else if (kind === 'sim') {
     modal('Log a rehearsal', `${dateF()}<div class="pills" style="margin:8px 0">${['Every split', 'Totals only'].map((t, k) => `<button type="button" class="pill" data-act="simmode:${k}" aria-pressed="${(ui.simMode || 0) === k}">${t}</button>`).join('')}</div>` +
       ((ui.simMode || 0) === 0 ? `<p class="small dim">Leave a box empty if you skipped that part (e.g. a half simulation). Runs exclude Roxzone, like official splits.</p><div class="duo">${[...Array(8)].map((_, i) => fieldT(`Run ${i + 1}`, 'r' + i, '', false) + fieldT(STATIONS[i].name, 's' + i, '', false)).join('')}</div>${fieldT('Roxzone total', 'rox', '', false)}`
-        : `<div class="trioi">${fieldT('8 runs total', 'runs', '', false)}${fieldT('8 stations total', 'work', '', false)}${fieldT('Roxzone', 'rox', '', false)}</div>`) + noteF(),
+        : `<div class="trioi">${fieldT('8 runs total', 'runs', '', false)}${fieldT('8 stations total', 'work', '', false)}${fieldT('Roxzone', 'rox', '', false)}</div>${fieldT('Or just the finish time', 'total', '', false)}`) + noteF(),
       (f, n) => {
         const T = k => parseTime(f.get(k), {allowEmpty: true}), e = entry(f);
         if ((ui.simMode || 0) === 0) { const runs = [...Array(8)].map((_, i) => T('r' + i)), st = [...Array(8)].map((_, i) => T('s' + i)), rox = T('rox');
           if (![...runs, ...st, rox].some(Number.isFinite)) throw Error('Enter at least one split.'); n.sims.push({...e, runs, st, parts: [null, null, rox]}) }
-        else { const p = [T('runs'), T('work'), T('rox')]; if (!p.some(Number.isFinite)) throw Error('Enter at least one total.'); n.sims.push({...e, parts: p}) }
+        else { const p = [T('runs'), T('work'), T('rox')], tot = T('total'); if (!p.some(Number.isFinite) && !tot) throw Error('Enter at least one total.'); n.sims.push({...e, parts: p, ...(tot && !p.some(Number.isFinite) ? {total: tot} : {})}) }
       }, 'Save rehearsal');
+  } else if (kind === 'quick') {
+    const ex = ['Anthony 5k 21:30', 'Josh 500 ski 1:52', 'Sled push 2:05 then 4:20', 'Full sim 1:08:40', 'Josh 45 min easy run'];
+    modal('Quick log', `<label class="f">What did you do?<input name="q" id="qin" autocomplete="off" autocapitalize="sentences" placeholder="Anthony 5k 21:30" enterkeyhint="done" required></label>
+      <div id="qprev" class="qprev" aria-live="polite"><span class="dim">Type a line: who, what, time. “yesterday” works too.</span></div>
+      <div class="chips">${ex.map(x => `<button type="button" class="chip" data-qfill="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+      <p class="tiny dim" style="margin-top:14px">Or the full forms</p><div class="row">${act('log', 'Session', 'btn sm')}${act('bench', 'Benchmark', 'btn sm')}${act('team', 'Team split', 'btn sm')}${act('sim', 'Rehearsal', 'btn sm')}</div>`,
+      (f, n) => { const r = parseQuick(f.get('q')); if (!r || r.err) throw Error(r?.err || 'Type what you did.'); n[r.kind].push(r.e) }, 'Save');
   } else if (kind === 'targets') {
     modal(`${arg}’s targets`, '<p class="small dim">Provisional goals for each solo test. They never change recorded results.</p>' + METRICS.map(m => fieldT(m.name, m.k, s.targets[arg][m.k])).join(''),
       (f, n) => { for (const m of METRICS) n.targets[arg][m.k] = parseTime(f.get(m.k)) });
@@ -1323,6 +1667,25 @@ function openForm(kind, arg, extra = {}) {
     modal('Welcome to Race Room', '<p class="small muted">Three quick questions shape your plan. Skip anything — you can fill it in later under Setup.</p>' + setupFields(s, eqSel), (f, n) => applySetup(f, n), 'Save and start');
     $('#mcancel').textContent = 'Skip for now';
   }
+}
+function quickPreview() {
+  const box = $('#qprev'), v = $('#qin')?.value || ''; if (!box) return;
+  const r = parseQuick(v);
+  if (!r) { box.innerHTML = '<span class="dim">Type a line: who, what, time. “yesterday” works too.</span>'; return }
+  if (r.err) { box.innerHTML = `<span class="warn">${esc(r.err)}</span>`; return }
+  const before = project(state), after = project({...state, [r.kind]: [...state[r.kind], r.e]});
+  const ch = after && (!before || after.proj !== before.proj) ? `<span class="small">${before ? `Projection ${fmt(before.proj)} → <b>${fmt(after.proj)}</b>` : `Unlocks your projection: <b>${fmt(after.proj)}</b>`}</span>` : '';
+  box.innerHTML = `<b>${esc(r.label)}</b><span class="small dim">${esc(dayLabel(r.e.date))}</span>${ch}`;
+}
+function showImpact(added, lines) {
+  const what = added.kind === 'logs' ? `${added.e.who} · ${added.e.title} · ${added.e.minutes} min` : added.kind === 'bench' ? `${added.e.who} · ${METRICS.find(m => m.k === added.e.key).name} · ${fmt(added.e.value)}`
+    : added.kind === 'team' ? `Team · ${STATIONS[+added.e.key].name} · ${fmt(added.e.value)}` : `Team · rehearsal${simView(added.e).total ? ' · ' + fmt(simView(added.e).total) : ''}`;
+  const chip = x => x.delta == null ? '' : `<em class="${x.delta < 0 ? 'sign-f' : 'sign-s'}">${x.unit === 'place' ? (x.delta < 0 ? '▲ ' + nfmt(-x.delta) : '▼ ' + nfmt(x.delta)) : sfmt(x.delta)}</em>`;
+  modal('Logged', `<p class="imphead"><span class="tag meas">Saved${Sync.mode === 'shared' ? ' · shared' : ''}</span> ${esc(what)}</p>
+    ${lines.length ? `<div class="imp">${lines.map(x => `<div class="${x.good ? 'good' : ''} ${x.bad ? 'bad' : ''}"><span>${esc(x.k)}</span><b>${esc(x.v)}</b>${chip(x)}</div>`).join('')}</div>`
+      : `<p class="muted">${added.kind === 'logs' ? 'Sessions build the fitness; your projection moves when you log a test, a station split or a rehearsal.' : 'No change to the projection from this one.'}</p>`}
+    <p class="tiny dim">Projection and place are estimates from your log and real published results, not official results.</p>`, null, 'Done');
+  ui.impactOpen = true; $('#mcancel').hidden = true;
 }
 function importForm() {
   let incoming = null;
@@ -1367,6 +1730,7 @@ async function handle(cmd, el) {
   else if (a === 'filter') { ui.filter = b; render() }
   else if (a === 'simmode') { ui.simMode = +b; openForm('sim') }
   else if (a === 'log') openForm('log', b);
+  else if (a === 'quick') openForm('quick');
   else if (a === 'bench') openForm('bench', b, {key: c});
   else if (a === 'team') openForm('team', b);
   else if (a === 'sim') openForm('sim');
@@ -1386,6 +1750,7 @@ async function handle(cmd, el) {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]');
   if (t) { e.preventDefault(); handle(t.dataset.act, t); return }
+  const q = e.target.closest('[data-qfill]'); if (q) { const i = $('#qin'); if (i) { i.value = q.dataset.qfill; i.focus(); quickPreview() } return }
   if (e.target.closest('.mclose')) $('#dlg').close();
 });
 document.addEventListener('change', async e => {
@@ -1400,6 +1765,7 @@ document.addEventListener('change', async e => {
   }
 });
 document.addEventListener('input', e => {
+  if (e.target.id === 'qin') { quickPreview(); return }
   const live = $('#livecmp'); if (!live || !live.dataset.kind) return;
   const f = $('#mf'), tv = f.querySelector('[name=time]')?.value, key = +(f.querySelector('[name=key]')?.value || 0);
   try { live.innerHTML = compareNote('st', key, parseTime(tv)) } catch { live.textContent = 'Type a time to see comparable published splits.' }
@@ -1411,14 +1777,22 @@ document.addEventListener('submit', async e => {
   if (f.dataset.form === 'teamkey') { const k = String(new FormData(f).get('key') || '').trim(); if (!k) return toast('Enter the passcode.'); try { localStorage.setItem(KEY_LS, k) } catch { return toast('This browser blocks storage.') } location.reload(); return }
   if (f.dataset.form === 'setup') { try { await commit(n => applySetup(new FormData(f), n)); toast('Setup saved.') } catch (err) { toast(err.message) } return }
   if (f.id === 'mform') {
+    if (ui.impactOpen || !onSubmit) { $('#dlg').close(); return }
     if (ui.saving) return; ui.saving = true; const btn = $('#msave'); btn.disabled = true;
-    try { const fd = new FormData(f); await commit(n => onSubmit(fd, n)); $('#dlg').close(); toast(Sync.mode === 'shared' ? 'Saved to the shared log.' : storageOK ? 'Saved on this device.' : 'Added. Export before closing.') }
+    try {
+      const fd = new FormData(f), before = snapshot(state), ids = new Set(KINDS.flatMap(k => state[k].map(x => x.id)));
+      await commit(n => onSubmit(fd, n));
+      const news = KINDS.flatMap(k => state[k].filter(x => !ids.has(x.id)).map(x => ({kind: k, e: x}))), added = news.length === 1 ? news[0] : null;
+      if (added) showImpact(added, impact(before, snapshot(state), state, added));
+      else { $('#dlg').close(); toast(Sync.mode === 'shared' ? 'Saved to the shared log.' : storageOK ? 'Saved on this device.' : 'Added. Export before closing.') }
+    }
     catch (err) { $('#ferr').textContent = err.message }
     finally { ui.saving = false; btn.disabled = false }
   }
 });
-$('#dlg').addEventListener('close', () => { $('#mcancel').textContent = 'Cancel'; if (!state.profile.onboarded && onSubmit && $('#mt').textContent.startsWith('Welcome')) commit(n => { n.profile.onboarded = true }) });
+$('#dlg').addEventListener('close', () => { $('#mcancel').textContent = 'Cancel'; $('#mcancel').hidden = false; ui.impactOpen = false; if (!state.profile.onboarded && onSubmit && $('#mt').textContent.startsWith('Welcome')) commit(n => { n.profile.onboarded = true }) });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.editing) { ui.editing = false; render() } });
+let lastW = innerWidth; window.addEventListener('resize', () => { clearTimeout(ui.rz); ui.rz = setTimeout(() => { if (Math.abs(innerWidth - lastW) > 40 && route() === 'race' && !$('#dlg').open && !ui.editing) { lastW = innerWidth; render() } }, 250) });
 window.addEventListener('hashchange', () => { ui.editing = false; render(); window.scrollTo(0, 0) });
 window.addEventListener('storage', e => { if (e.key === LS2 && Sync.mode !== 'shared') { loadLocal(); render() } });
 

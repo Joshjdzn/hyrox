@@ -29,6 +29,13 @@ Official results from results.hyrox.com, retrieved 2026-12-07, Men's Doubles (Op
 
 Placement = 1 + teams strictly faster. DNS/DNF/DSQ are not in the ranking.
 
+## Projection (estimate, not a result)
+- **Today:** measured segments (rehearsals, team splits) win; a later benchmark of the same test scales an older split; runs with no logged race km use the slower partner's 5 km pace × 1.15; the rest is the median of the 25 real teams whose splits are closest to yours.
+- **Race day:** trend over dated results (median of pairwise slopes, ≥ 3 weeks of data), fading with a 120-day time constant, capped at 2%/month and 10% total.
+- **Toronto 2028 place:** field grows by the 2025→2026 increase per year (1,038 → 1,357 → ~1,995); finishing-time spread held as 2025/2026. Range covers both spreads, no growth, and the time range.
+
+Code: `src/model.js`.
+
 ## Rebuild
 ```
 python3 tools/scrape_list.py ...      # list pages  -> raw/*.json

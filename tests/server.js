@@ -3,6 +3,7 @@ const {chromium, devices} = require('playwright');
 const {createApp} = require('../server');
 const fs = require('fs'), os = require('os'), path = require('path');
 let passed = 0, failed = 0;
+const done = async pg => { await pg.waitForTimeout(200); if (await pg.isVisible('#dlg[open]') && (await pg.textContent('#mt')) === 'Logged') { await pg.click('#msave'); await pg.waitForTimeout(150) } };
 const ok = (c, m) => { c ? passed++ : failed++; console.log((c ? '  ✓ ' : '  ✗ ') + m) };
 const KEY = 'test-passcode-28';
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-'));
@@ -39,7 +40,7 @@ const start = (opts = {}) => new Promise(r => { const a = createApp({dataDir: di
   // a record made before connecting
   await J.page.goto(app.url + '#log'); await J.page.waitForTimeout(200);
   await J.page.evaluate(() => document.querySelector('[data-act^="log"]')?.click()); await J.page.waitForTimeout(200);
-  if (await J.page.isVisible('#dlg[open]')) { await J.page.fill('#mf [name=title]', 'Solo run before sharing'); await J.page.fill('#mf [name=min]', '30'); await J.page.click('#msave'); await J.page.waitForTimeout(200) }
+  if (await J.page.isVisible('#dlg[open]')) { await J.page.fill('#mf [name=title]', 'Solo run before sharing'); await J.page.fill('#mf [name=min]', '30'); await J.page.click('#msave'); await done(J.page) }
   await connect(J, 'wrong-one');
   ok((await J.page.innerText('#view')).includes('wrong passcode'), 'wrong passcode in the app shows a clear message');
   await connect(J);

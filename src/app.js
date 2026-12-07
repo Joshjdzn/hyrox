@@ -120,8 +120,9 @@ const CLEAN = {
     const runs = arr(e.runs, 8), st = arr(e.st, 8), parts = arr(e.parts, 3) || [null, null, null];
     if (runs && runs.every(Number.isFinite)) parts[0] = sum(runs);
     if (st && st.every(Number.isFinite)) parts[1] = sum(st);
-    if (!parts.some(Number.isFinite) && !(runs || []).some(Number.isFinite) && !(st || []).some(Number.isFinite)) return null;
-    return {...b, parts, ...(runs ? {runs} : {}), ...(st ? {st} : {})};
+    const total = isT(e.total) ? e.total : null;
+    if (!parts.some(Number.isFinite) && !(runs || []).some(Number.isFinite) && !(st || []).some(Number.isFinite) && !total) return null;
+    return {...b, parts, ...(runs ? {runs} : {}), ...(st ? {st} : {}), ...(total ? {total} : {})};
   },
 };
 const KINDS = ['logs', 'bench', 'team', 'sims'];
@@ -305,7 +306,7 @@ function simView(r) {
   if (!r) return null;
   const runs = r.runs || null, st = r.st || null;
   const runSum = runs && full(runs) ? sum(runs) : r.parts[0], stSum = st && full(st) ? sum(st) : r.parts[1], rox = r.parts[2];
-  const total = [runSum, stSum, rox].every(Number.isFinite) ? runSum + stSum + rox : null;
+  const total = [runSum, stSum, rox].every(Number.isFinite) ? runSum + stSum + rox : isT(r.total) ? r.total : null;
   return {...r, runSum, stSum, rox, total, detail: !!(runs && full(runs) && st && full(st))};
 }
 const sims = s => [...(s.sims || [])].sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created).map(simView);
@@ -405,7 +406,8 @@ function viewRace() {
   const cov = ev.complete ? `Complete field · ${nfmt(ev.list.length)} ranked teams${ev.removed.length ? ` (${ev.removed.length} duplicate entry counted once)` : ''}`
     : `Partial snapshot · places 1–${ev.covered} of ${nfmt(ev.published)} published`;
   return `<h1 class="sr" style="position:absolute;left:-999px">Race Room</h1>
-  <div class="racegrid">
+  ${forecastPanel()}
+  <div class="racegrid sec">
     <section class="target ga-t" aria-label="Team finish target">
       <div class="row between"><span class="k">Team finish target · Men’s Open Doubles</span>${s.race.date ? `<span class="tag">${esc(dayLabel(s.race.date))}</span>` : '<span class="tag">2028</span>'}</div>
       ${clock}
@@ -644,6 +646,7 @@ function fitOpen(s, ev) { // scale open segments to fill the goal; never below t
 }
 function viewBudget() {
   const s = state, ev = EV[s.cmp], m = budgetModel(s, ev), ps = planSum(s), g = refGroup(ev, s.goal), sim = latestFull(s);
+  const est = project(s)?.now, estOf = Object.fromEntries((est?.segs || []).map(x => [x.id, x]));
   const need = s.goal - m.locked;
   const seg = x => {
     const id = x.kind === 'rox' ? 'rox' : x.kind + x.i, isSt = x.kind === 'st';
@@ -653,7 +656,8 @@ function viewBudget() {
     const rk = splitRank(ev, x.kind, x.i, x.v), cl = closestSplit(ev, x.kind, x.i, x.v, 1)[0];
     const agr = isSt ? agSplitRank(ev, x.i, x.v, s.profile.teamAge) : null;
     const ref = `${refV ? `Teams near ${fmt(s.goal)}: ${fmt(refV)} median. ` : ''}${ev.complete ? (isSt ? `Would be ${ord(rk.pos)} fastest of ${rk.of} published ${esc(STATIONS[x.i].name)} splits` : `${ord(rk.pos)} of ${rk.of} published ${x.kind === 'rox' ? 'Roxzone totals' : 'run ' + (x.i + 1) + ' splits'} (no official place for this split)`) + (agr ? `; AG ${esc(s.profile.teamAge)} station position ${agr.pos}/${agr.of}` : '') + '. ' : ''}${cl ? `Closest real: #${cl.x.place} ${esc(cl.x.a.split(' ').at(-1))}/${esc(cl.x.b.split(' ').at(-1))} ${fmt(cl.v)}, finished ${fmt(cl.x.total)}.` : ''}`;
-    return `<div class="seg ${isSt ? 'station' : ''} ${x.lock ? 'locked' : ''}"><div class="lab"><b>${esc(name)}</b><span>${esc(spec)}</span></div>
+    const e = estOf[id], nowTxt = e ? `<em class="now ${e.src === 'pattern' ? 'est' : ''}" title="${esc(SRC[e.src])}">Now ~${fmt(e.v)} · ${e.src === 'pattern' ? 'estimate' : e.src === 'derived' ? 'from 5 km' : 'measured'}${e.v <= x.v ? ' ✓' : ' · ' + fmt(e.v - x.v) + ' to find'}</em>` : '';
+    return `<div class="seg ${isSt ? 'station' : ''} ${x.lock ? 'locked' : ''}"><div class="lab"><b>${esc(name)}</b><span>${esc(spec)}</span>${nowTxt}</div>
       <input aria-label="${esc(name)} budget" value="${fmt(x.v)}" data-seg="${id}" inputmode="numeric" autocomplete="off">
       <button class="lock" data-act="lock:${id}" aria-pressed="${x.lock}" aria-label="${x.lock ? 'Unlock' : 'Lock'} ${esc(name)}">${svg(x.lock ? 'lock' : 'open')}</button>
       <div class="ref">${ref}</div>${isSt ? handover(x.i) : ''}</div>`;
@@ -694,6 +698,56 @@ function handover(i) {
     ${act('team:' + i, 'Log a team split', 'btn sm')}</details>`;
 }
 
+
+// ----- Projection (race page) -----
+function forecastPanel() {
+  const s = state, p = project(s), ev = EV[s.cmp];
+  if (!p) return `<section class="panel fc" aria-label="Race-day projection"><div class="row between"><h2>Race-day projection</h2><span class="tag plan">Waiting for data</span></div>
+    <p class="muted">Log one result and Race Room works out where you are today, where the trend points on race day, and the place that would earn at Toronto ${raceDay(s).slice(0, 4)}: a 5 km test, a station split or a rehearsal all count.</p>
+    <div class="row">${act('quick', 'Quick log', 'btn y')}<span class="small dim">e.g. “Anthony 5k 21:30”</span></div></section>`;
+  const Pn = placement(ev, p.now.total), P28 = place28(s, p.proj, p.lo, p.hi), c = p.now.counts, gap = p.proj - s.goal;
+  const rate = p.tr.ok ? -p.tr.slope * 30.4 : null;
+  const built = [c.measured && `${c.measured} measured`, c.derived && `${c.derived} runs from 5 km tests`, c.pattern && `${c.pattern} filled from the ${KNN} ${esc(ev.label)} teams most like you`].filter(Boolean).join(' · ');
+  return `<section class="panel fc" aria-label="Race-day projection">
+  <div class="row between"><h2>Race-day projection</h2><span class="tag plan">Projection · not a result</span></div>
+  <div class="fcgrid">
+    <div class="fcbox"><span class="k">Today</span><b class="num">${fmt(p.now.total)}</b>
+      <p class="small">${Pn.exact ? `#${Pn.place} of ${nfmt(Pn.of)}` : `#${Pn.min}+`} at ${esc(ev.label)}</p></div>
+    <div class="fcbox hi"><span class="k">Race day · ${esc(dayLabel(raceDay(s)))}${s.race.date ? '' : ' (date not set)'}</span><b class="num">${fmt(p.proj)}</b>
+      <p class="small">${p.improving ? `likely ${fmt(p.lo)}–${fmt(p.hi)}` : 'if nothing changes'} · <span class="${gap <= 0 ? 'sign-f' : ''}">${gap === 0 ? 'on goal' : fmt(Math.abs(gap)) + (gap < 0 ? ' under' : ' over') + ' goal'}</span></p></div>
+    ${P28 ? `<div class="fcbox"><span class="k">Place · Toronto ${P28.yr} (projected field)</span><b class="num">~#${nfmt(P28.place)}</b>
+      <p class="small">range #${nfmt(P28.lo)}–#${nfmt(P28.hi)} of ~${nfmt(P28.N)} teams</p></div>` : ''}
+  </div>
+  ${fcChart(p, s)}
+  <p class="small muted">${p.tr.ok ? (rate > 0 ? `Improving about <b>${fmt(Math.round(rate))} per month</b> across ${p.tr.n} dated results${p.tr.capped ? ' (capped: the raw trend is steeper than 2% a month, which rarely lasts)' : ''}; the model lets that rate fade (halving every ~12 weeks) and caps the total gain at 10%.` : `No improvement in the last ${p.tr.n} dated results, so race day is held at today’s level.`) : `Trend not available yet (${esc(p.tr.why || 'needs more results')}); race day is held at today’s level. Retest in 3+ weeks to unlock it.`}</p>
+  <details class="why"><summary>How this is worked out</summary>
+    <p class="small muted">Today: ${built}. Segments you measured win; a later benchmark of the same test scales an older split. ${c.derived ? `Runs without a logged race km use the slower partner’s latest 5 km pace × ${RUN_RULE} (rule of thumb). ` : ''}Everything else is the median of the ${KNN} real teams whose published splits are closest to yours.</p>
+    ${P28 ? `<p class="small muted">Toronto ${P28.yr}: the field grew ${nfmt(P28.a.list.length)} → ${nfmt(P28.b.list.length)} teams (${P28.ya}→${P28.yb}); assumed +${nfmt(P28.per)} per year to ~${nfmt(P28.N)}. Finishing-time spread held as ${P28.ya} and ${P28.yb} (top-quarter times moved under ±1.5% between them). The range covers both spreads and no further growth.</p>` : ''}
+    <p class="tiny dim">Gives no official place. Real 2028 results will differ.</p></details>
+</section>`;
+}
+function fcChart(p, s) {
+  const today = localDate(), race = raceDay(s), pts = p.tr.pts.filter(x => x.d < today).concat([{d: today, t: p.now.total}]);
+  const x0 = pts[0].d < addDays(today, -21) ? pts[0].d : addDays(today, -21), span = Math.max(1, days(race, x0));
+  const g = x => p.improving ? Math.max(-0.1 * p.now.total, p.tr.slope * TAU * (1 - Math.exp(-x / TAU))) : 0;
+  const D = Math.max(0, days(race, today)), steps = 32, curve = k => [...Array(steps + 1)].map((_, i) => { const x = D * i / steps; return [x, p.now.total + g(x) * k] });
+  const ys = [...pts.map(q => q.t), p.lo, p.hi, p.now.total, s.goal], lo = Math.min(...ys) - 60, hi = Math.max(...ys) + 60;
+  const W = Math.round(Math.min(1200, Math.max(300, ($('#view')?.clientWidth || 640) - 44))), H = W < 520 ? 170 : 210, L = 50, R = 14, T = 12, B = 26, X = d => L + days(d, x0) / span * (W - L - R), Xn = x => X(today) + x / span * (W - L - R), Y = t => T + (t - lo) / (hi - lo) * (H - T - B);
+  const line = a => a.map(([x, t], i) => `${i ? 'L' : 'M'}${Xn(x).toFixed(1)},${Y(t).toFixed(1)}`).join('');
+  const band = p.improving ? line(curve(1.5)) + curve(0.5).reverse().map(([x, t]) => `L${Xn(x).toFixed(1)},${Y(t).toFixed(1)}`).join('') + 'Z' : '';
+  const ticks = [lo + 60, (lo + hi) / 2, hi - 60].map(t => Math.round(t / 30) * 30);
+  return `<figure class="fcchart" aria-label="Your estimated finish over time and the projection to race day"><svg viewBox="0 0 ${W} ${H}" role="img">
+    ${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" class="gl"/><text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end">${fmt(t)}</text>`).join('')}
+    <line x1="${L}" x2="${W - R}" y1="${Y(s.goal)}" y2="${Y(s.goal)}" class="goal"/><text x="${W - R}" y="${Y(s.goal) - 5}" text-anchor="end" class="gt">GOAL ${fmt(s.goal)}</text>
+    ${band ? `<path d="${band}" class="band"/>` : ''}<path d="${line(curve(1))}" class="proj"/>
+    <path d="${pts.map((q, i) => `${i ? 'L' : 'M'}${X(q.d).toFixed(1)},${Y(q.t).toFixed(1)}`).join('')}" class="hist"/>
+    ${pts.map(q => `<circle cx="${X(q.d).toFixed(1)}" cy="${Y(q.t).toFixed(1)}" r="3.5" class="pt"><title>${esc(shortDay(q.d))}: ${fmt(q.t)}</title></circle>`).join('')}
+    <circle cx="${Xn(D).toFixed(1)}" cy="${Y(p.proj).toFixed(1)}" r="5" class="end"/>
+    <line x1="${X(today)}" x2="${X(today)}" y1="${T}" y2="${H - B}" class="now"/>
+    <text x="${X(today)}" y="${H - 8}" text-anchor="middle">Today</text><text x="${L}" y="${H - 8}">${esc(shortDay(x0))}</text><text x="${W - R}" y="${H - 8}" text-anchor="end">Race ${esc(shortDay(race))}</text>
+  </svg></figure>`;
+}
+
 // ----- Athletes -----
 function spark(a) {
   if (a.length < 2) return '';
@@ -724,13 +778,15 @@ function viewAthletes() {
 function viewPlan() {
   const s = state, c = currentPhase(s), i = ui.phaseView ?? c, P = PHASES[i], w = phaseWindows(s);
   const dated = w.length > 2;
-  const tl = dated ? `<div class="timeline">${w.map(x => `<div class="${x.i === c ? 'cur' : ''}" style="flex:${Math.max(1, days(x.to || x.from, x.from))}">${PHASES[x.i].name}</div>`).join('')}</div>
-    <p class="tiny dim">${w.map(x => `${PHASES[x.i].name}: ${shortDay(x.from)}–${x.to ? shortDay(x.to) : '…'}`).join(' · ')}</p>` : '<p class="small muted">Set the 2028 race date in Setup to schedule Build, Race prep and Taper backward from race day (24, 8 and 2 weeks out).</p>';
+  const tot = dated ? Math.max(1, days(w.at(-1).to, w[0].from)) : 1, nowPct = dated ? Math.min(100, Math.max(0, days(localDate(), w[0].from) / tot * 100)) : 0;
+  const tl = dated ? `<div class="ptl" aria-hidden="true">${w.map(x => `<i class="${x.i === c ? 'cur' : x.i < c ? 'past' : ''}" style="flex:${Math.max(1, days(x.to || x.from, x.from))}"></i>`).join('')}<b style="left:${nowPct.toFixed(1)}%"></b></div>
+    <p class="tiny dim">${Math.max(0, days(s.race.date, localDate()))} days to race day · bar widths are real phase lengths</p>` : '<p class="small muted">Set the 2028 race date in Setup to schedule Build, Race prep and Taper backward from race day (24, 8 and 2 weeks out).</p>';
+  const winOf = k => w.find(x => x.i === k);
   const ck = P.check.f(s);
   const ath = n => soloPlan(s, i, n).map(x => `<div class="sess"><span class="d">${esc(n)}</span><div><h4>${esc(x.t)} · ${x.min} min</h4><p class="small muted">${esc(x.text)}</p>${x.sub ? `<p class="tiny dim">${esc(x.sub)}</p>` : ''}</div></div>`).join('');
   return `<h1>Training plan</h1><p class="lede">Five phases from your first test to race day. Each week: individual work shaped by your onboarding answers, a partner session, a retest rhythm and a checkpoint measured from your records.</p>
   <section class="panel sec"><div class="row between"><h3>${s.race.date ? 'Race ' + esc(dayLabel(s.race.date)) + (s.race.city ? ' · ' + esc(s.race.city) : '') : 'Race date not set'}</h3><a class="link" href="#setup">Setup</a></div>${tl}
-  <div class="rail" role="group" aria-label="Phases">${PHASES.map((p, k) => `<button class="${k === c ? 'cur' : ''}" data-act="phase:${k}" aria-pressed="${k === i}" aria-label="${p.name}"><span class="lg">${p.name}</span><span class="sm">${['Test', 'Base', 'Build', 'Prep', 'Taper'][k]}</span></button>`).join('')}</div></section>
+  <div class="rail" role="group" aria-label="Phases">${PHASES.map((p, k) => `<button class="${k === c ? 'cur' : ''}" data-act="phase:${k}" aria-pressed="${k === i}" aria-label="${p.name}"><span class="lg">${p.name}</span><span class="sm">${['Test', 'Base', 'Build', 'Prep', 'Taper'][k]}</span>${winOf(k) && dated ? `<em>${esc(shortDay(winOf(k).from))}${winOf(k).to ? '–' + esc(shortDay(winOf(k).to)) : ''}</em>` : ''}</button>`).join('')}</div></section>
   <div class="grid2 sec"><section class="panel"><div class="row between"><h2>${P.name}</h2>${i === c ? '<span class="tag y">Current</span>' : act('setphase:' + i, 'Make current', 'btn sm')}</div>
   <p class="muted">${esc(P.window)} · ${esc(P.aim)}</p><hr class="rule"><h3>Week template</h3>
   ${ath('Josh')}${ath('Anthony')}
@@ -831,13 +887,20 @@ function openForm(kind, arg, extra = {}) {
   } else if (kind === 'sim') {
     modal('Log a rehearsal', `${dateF()}<div class="pills" style="margin:8px 0">${['Every split', 'Totals only'].map((t, k) => `<button type="button" class="pill" data-act="simmode:${k}" aria-pressed="${(ui.simMode || 0) === k}">${t}</button>`).join('')}</div>` +
       ((ui.simMode || 0) === 0 ? `<p class="small dim">Leave a box empty if you skipped that part (e.g. a half simulation). Runs exclude Roxzone, like official splits.</p><div class="duo">${[...Array(8)].map((_, i) => fieldT(`Run ${i + 1}`, 'r' + i, '', false) + fieldT(STATIONS[i].name, 's' + i, '', false)).join('')}</div>${fieldT('Roxzone total', 'rox', '', false)}`
-        : `<div class="trioi">${fieldT('8 runs total', 'runs', '', false)}${fieldT('8 stations total', 'work', '', false)}${fieldT('Roxzone', 'rox', '', false)}</div>`) + noteF(),
+        : `<div class="trioi">${fieldT('8 runs total', 'runs', '', false)}${fieldT('8 stations total', 'work', '', false)}${fieldT('Roxzone', 'rox', '', false)}</div>${fieldT('Or just the finish time', 'total', '', false)}`) + noteF(),
       (f, n) => {
         const T = k => parseTime(f.get(k), {allowEmpty: true}), e = entry(f);
         if ((ui.simMode || 0) === 0) { const runs = [...Array(8)].map((_, i) => T('r' + i)), st = [...Array(8)].map((_, i) => T('s' + i)), rox = T('rox');
           if (![...runs, ...st, rox].some(Number.isFinite)) throw Error('Enter at least one split.'); n.sims.push({...e, runs, st, parts: [null, null, rox]}) }
-        else { const p = [T('runs'), T('work'), T('rox')]; if (!p.some(Number.isFinite)) throw Error('Enter at least one total.'); n.sims.push({...e, parts: p}) }
+        else { const p = [T('runs'), T('work'), T('rox')], tot = T('total'); if (!p.some(Number.isFinite) && !tot) throw Error('Enter at least one total.'); n.sims.push({...e, parts: p, ...(tot && !p.some(Number.isFinite) ? {total: tot} : {})}) }
       }, 'Save rehearsal');
+  } else if (kind === 'quick') {
+    const ex = ['Anthony 5k 21:30', 'Josh 500 ski 1:52', 'Sled push 2:05 then 4:20', 'Full sim 1:08:40', 'Josh 45 min easy run'];
+    modal('Quick log', `<label class="f">What did you do?<input name="q" id="qin" autocomplete="off" autocapitalize="sentences" placeholder="Anthony 5k 21:30" enterkeyhint="done" required></label>
+      <div id="qprev" class="qprev" aria-live="polite"><span class="dim">Type a line: who, what, time. “yesterday” works too.</span></div>
+      <div class="chips">${ex.map(x => `<button type="button" class="chip" data-qfill="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+      <p class="tiny dim" style="margin-top:14px">Or the full forms</p><div class="row">${act('log', 'Session', 'btn sm')}${act('bench', 'Benchmark', 'btn sm')}${act('team', 'Team split', 'btn sm')}${act('sim', 'Rehearsal', 'btn sm')}</div>`,
+      (f, n) => { const r = parseQuick(f.get('q')); if (!r || r.err) throw Error(r?.err || 'Type what you did.'); n[r.kind].push(r.e) }, 'Save');
   } else if (kind === 'targets') {
     modal(`${arg}’s targets`, '<p class="small dim">Provisional goals for each solo test. They never change recorded results.</p>' + METRICS.map(m => fieldT(m.name, m.k, s.targets[arg][m.k])).join(''),
       (f, n) => { for (const m of METRICS) n.targets[arg][m.k] = parseTime(f.get(m.k)) });
@@ -846,6 +909,25 @@ function openForm(kind, arg, extra = {}) {
     modal('Welcome to Race Room', '<p class="small muted">Three quick questions shape your plan. Skip anything — you can fill it in later under Setup.</p>' + setupFields(s, eqSel), (f, n) => applySetup(f, n), 'Save and start');
     $('#mcancel').textContent = 'Skip for now';
   }
+}
+function quickPreview() {
+  const box = $('#qprev'), v = $('#qin')?.value || ''; if (!box) return;
+  const r = parseQuick(v);
+  if (!r) { box.innerHTML = '<span class="dim">Type a line: who, what, time. “yesterday” works too.</span>'; return }
+  if (r.err) { box.innerHTML = `<span class="warn">${esc(r.err)}</span>`; return }
+  const before = project(state), after = project({...state, [r.kind]: [...state[r.kind], r.e]});
+  const ch = after && (!before || after.proj !== before.proj) ? `<span class="small">${before ? `Projection ${fmt(before.proj)} → <b>${fmt(after.proj)}</b>` : `Unlocks your projection: <b>${fmt(after.proj)}</b>`}</span>` : '';
+  box.innerHTML = `<b>${esc(r.label)}</b><span class="small dim">${esc(dayLabel(r.e.date))}</span>${ch}`;
+}
+function showImpact(added, lines) {
+  const what = added.kind === 'logs' ? `${added.e.who} · ${added.e.title} · ${added.e.minutes} min` : added.kind === 'bench' ? `${added.e.who} · ${METRICS.find(m => m.k === added.e.key).name} · ${fmt(added.e.value)}`
+    : added.kind === 'team' ? `Team · ${STATIONS[+added.e.key].name} · ${fmt(added.e.value)}` : `Team · rehearsal${simView(added.e).total ? ' · ' + fmt(simView(added.e).total) : ''}`;
+  const chip = x => x.delta == null ? '' : `<em class="${x.delta < 0 ? 'sign-f' : 'sign-s'}">${x.unit === 'place' ? (x.delta < 0 ? '▲ ' + nfmt(-x.delta) : '▼ ' + nfmt(x.delta)) : sfmt(x.delta)}</em>`;
+  modal('Logged', `<p class="imphead"><span class="tag meas">Saved${Sync.mode === 'shared' ? ' · shared' : ''}</span> ${esc(what)}</p>
+    ${lines.length ? `<div class="imp">${lines.map(x => `<div class="${x.good ? 'good' : ''} ${x.bad ? 'bad' : ''}"><span>${esc(x.k)}</span><b>${esc(x.v)}</b>${chip(x)}</div>`).join('')}</div>`
+      : `<p class="muted">${added.kind === 'logs' ? 'Sessions build the fitness; your projection moves when you log a test, a station split or a rehearsal.' : 'No change to the projection from this one.'}</p>`}
+    <p class="tiny dim">Projection and place are estimates from your log and real published results, not official results.</p>`, null, 'Done');
+  ui.impactOpen = true; $('#mcancel').hidden = true;
 }
 function importForm() {
   let incoming = null;
@@ -890,6 +972,7 @@ async function handle(cmd, el) {
   else if (a === 'filter') { ui.filter = b; render() }
   else if (a === 'simmode') { ui.simMode = +b; openForm('sim') }
   else if (a === 'log') openForm('log', b);
+  else if (a === 'quick') openForm('quick');
   else if (a === 'bench') openForm('bench', b, {key: c});
   else if (a === 'team') openForm('team', b);
   else if (a === 'sim') openForm('sim');
@@ -909,6 +992,7 @@ async function handle(cmd, el) {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]');
   if (t) { e.preventDefault(); handle(t.dataset.act, t); return }
+  const q = e.target.closest('[data-qfill]'); if (q) { const i = $('#qin'); if (i) { i.value = q.dataset.qfill; i.focus(); quickPreview() } return }
   if (e.target.closest('.mclose')) $('#dlg').close();
 });
 document.addEventListener('change', async e => {
@@ -923,6 +1007,7 @@ document.addEventListener('change', async e => {
   }
 });
 document.addEventListener('input', e => {
+  if (e.target.id === 'qin') { quickPreview(); return }
   const live = $('#livecmp'); if (!live || !live.dataset.kind) return;
   const f = $('#mf'), tv = f.querySelector('[name=time]')?.value, key = +(f.querySelector('[name=key]')?.value || 0);
   try { live.innerHTML = compareNote('st', key, parseTime(tv)) } catch { live.textContent = 'Type a time to see comparable published splits.' }
@@ -934,14 +1019,22 @@ document.addEventListener('submit', async e => {
   if (f.dataset.form === 'teamkey') { const k = String(new FormData(f).get('key') || '').trim(); if (!k) return toast('Enter the passcode.'); try { localStorage.setItem(KEY_LS, k) } catch { return toast('This browser blocks storage.') } location.reload(); return }
   if (f.dataset.form === 'setup') { try { await commit(n => applySetup(new FormData(f), n)); toast('Setup saved.') } catch (err) { toast(err.message) } return }
   if (f.id === 'mform') {
+    if (ui.impactOpen || !onSubmit) { $('#dlg').close(); return }
     if (ui.saving) return; ui.saving = true; const btn = $('#msave'); btn.disabled = true;
-    try { const fd = new FormData(f); await commit(n => onSubmit(fd, n)); $('#dlg').close(); toast(Sync.mode === 'shared' ? 'Saved to the shared log.' : storageOK ? 'Saved on this device.' : 'Added. Export before closing.') }
+    try {
+      const fd = new FormData(f), before = snapshot(state), ids = new Set(KINDS.flatMap(k => state[k].map(x => x.id)));
+      await commit(n => onSubmit(fd, n));
+      const news = KINDS.flatMap(k => state[k].filter(x => !ids.has(x.id)).map(x => ({kind: k, e: x}))), added = news.length === 1 ? news[0] : null;
+      if (added) showImpact(added, impact(before, snapshot(state), state, added));
+      else { $('#dlg').close(); toast(Sync.mode === 'shared' ? 'Saved to the shared log.' : storageOK ? 'Saved on this device.' : 'Added. Export before closing.') }
+    }
     catch (err) { $('#ferr').textContent = err.message }
     finally { ui.saving = false; btn.disabled = false }
   }
 });
-$('#dlg').addEventListener('close', () => { $('#mcancel').textContent = 'Cancel'; if (!state.profile.onboarded && onSubmit && $('#mt').textContent.startsWith('Welcome')) commit(n => { n.profile.onboarded = true }) });
+$('#dlg').addEventListener('close', () => { $('#mcancel').textContent = 'Cancel'; $('#mcancel').hidden = false; ui.impactOpen = false; if (!state.profile.onboarded && onSubmit && $('#mt').textContent.startsWith('Welcome')) commit(n => { n.profile.onboarded = true }) });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.editing) { ui.editing = false; render() } });
+let lastW = innerWidth; window.addEventListener('resize', () => { clearTimeout(ui.rz); ui.rz = setTimeout(() => { if (Math.abs(innerWidth - lastW) > 40 && route() === 'race' && !$('#dlg').open && !ui.editing) { lastW = innerWidth; render() } }, 250) });
 window.addEventListener('hashchange', () => { ui.editing = false; render(); window.scrollTo(0, 0) });
 window.addEventListener('storage', e => { if (e.key === LS2 && Sync.mode !== 'shared') { loadLocal(); render() } });
 

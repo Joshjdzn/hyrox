@@ -4,6 +4,7 @@ const {chromium, devices} = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), ORIGIN = 'https://raceroom.test/';
 let passed = 0, failed = 0;
+const done = async pg => { await pg.waitForTimeout(200); if (await pg.isVisible('#dlg[open]') && (await pg.textContent('#mt')) === 'Logged') { await pg.click('#msave'); await pg.waitForTimeout(150) } };
 const ok = (c, m) => { c ? passed++ : failed++; console.log((c ? '  ✓ ' : '  ✗ ') + m) };
 
 const store = new Map(); const pages = [];
@@ -53,7 +54,7 @@ const v1 = {state: {goal: 3900, run: 255, zone: 270, budgets: [250, 130, 170, 21
   ok((await A.page.innerText('#view')).includes('Old partner practice'), 'Anthony sees Josh’s records');
   await A.page.evaluate(() => location.hash = 'athletes'); await A.page.waitForTimeout(150);
   await A.page.click('[data-act="ath:Anthony"]'); await A.page.click('[data-act="bench:Anthony"]');
-  await A.page.fill('#mf [name=time]', '22:10'); await A.page.click('#msave'); await A.page.waitForTimeout(400);
+  await A.page.fill('#mf [name=time]', '22:10'); await A.page.click('#msave'); await done(A.page); await A.page.waitForTimeout(400);
   await J.page.evaluate(() => location.hash = 'athletes'); await J.page.waitForTimeout(150); await J.page.click('[data-act="ath:Anthony"]');
   ok((await J.page.innerText('#view table')).includes('22:10'), 'Anthony’s benchmark appears on Josh’s phone');
   await J.page.evaluate(() => location.hash = 'race'); await J.page.waitForTimeout(150);

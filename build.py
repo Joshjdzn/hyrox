@@ -15,6 +15,6 @@ blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", 
 html = read("src/index.html")
 html = html.replace("/*__CSS__*/", read("src/style.css"))
 html = html.replace("/*__DATA__*/[]", blob)
-html = html.replace("/*__JS__*/", read("src/data.js") + "\n" + read("src/app.js"))
+html = html.replace("/*__JS__*/", read("src/data.js") + "\n" + read("src/model.js") + "\n" + read("src/app.js"))
 open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(html)
 print(f"index.html: {len(html.encode()) // 1024} KB")

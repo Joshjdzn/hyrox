@@ -15,6 +15,7 @@ function officialField(raw) {
   return out;
 }
 const F26 = officialField('tor26_full.json'), F25 = officialField('tor_full.json'), F24 = officialField('tor24_full.json');
+const done = async pg => { await pg.waitForTimeout(150); if (await pg.isVisible('#dlg[open]') && (await pg.textContent('#mt')) === 'Logged') { await pg.click('#msave'); await pg.waitForTimeout(150) } };
 const expectPlace = (F, t) => 1 + F.filter(x => x.total < t).length;
 
 // Race Room v1 data, in the exact shape the original page stored.
@@ -103,14 +104,14 @@ const v1 = {revision: 'r1', state: {date: '', city: '', start: '2026-12-07', pha
 
   console.log('5. Log Anthony’s benchmark');
   await go('athletes'); await p.click('[data-act="ath:Anthony"]'); await p.click('[data-act="bench:Anthony"]');
-  await p.selectOption('#mf [name=key]', 'five'); await dlgFill('time', '21:30'); await p.click('#msave'); await p.waitForTimeout(200);
+  await p.selectOption('#mf [name=key]', 'five'); await dlgFill('time', '21:30'); await p.click('#msave'); await done(p);
   ok((await txt('#view table')).includes('21:30'), 'Anthony 5 km 21:30 appears as baseline and latest');
 
   console.log('6. Record a team rehearsal');
   await go('log'); await p.click('[data-act=sim]');
   const runs = ['4:20', '4:35', '4:40', '4:38', '4:45', '4:40', '4:42', '4:30'], sts = ['4:05', '2:05', '3:10', '3:40', '4:20', '1:45', '3:50', '4:30'];
   for (let i = 0; i < 8; i++) { await dlgFill('r' + i, runs[i]); await dlgFill('s' + i, sts[i]) }
-  await dlgFill('rox', '5:10'); await p.click('#msave'); await p.waitForTimeout(200);
+  await dlgFill('rox', '5:10'); await p.click('#msave'); await done(p);
   const simTotal = runs.concat(sts, ['5:10']).map(sec).reduce((a, b) => a + b);
   ok((await txt('#trio div:nth-child(3) strong')) === fmt(simTotal), 'latest rehearsal shown as third number: ' + fmt(simTotal));
   await go('race');
@@ -198,7 +199,7 @@ const v1 = {revision: 'r1', state: {date: '', city: '', start: '2026-12-07', pha
   const B = await open({phone: true}); const q = B.page;
   await q.click('#mcancel');
   await q.evaluate(() => location.hash = 'log'); await q.waitForTimeout(150);
-  await q.click('[data-act=log]'); await q.selectOption('#mf [name=who]', 'Anthony'); await q.fill('#mf [name=title]', 'Anthony easy run'); await q.fill('#mf [name=min]', '35'); await q.click('#msave'); await q.waitForTimeout(150);
+  await q.click('[data-act=log]'); await q.selectOption('#mf [name=who]', 'Anthony'); await q.fill('#mf [name=title]', 'Anthony easy run'); await q.fill('#mf [name=min]', '35'); await q.click('#msave'); await done(q); await q.waitForTimeout(150);
   for (let k = 0; k < 2; k++) {
     await q.click('[data-act=import]'); await q.setInputFiles('#tfile', file); await q.waitForTimeout(200); await q.click('#msave'); await q.waitForTimeout(200);
   }
@@ -209,6 +210,40 @@ const v1 = {revision: 'r1', state: {date: '', city: '', start: '2026-12-07', pha
   await q.reload(); await q.waitForSelector('#trio strong'); await q.evaluate(() => location.hash = 'log'); await q.waitForTimeout(150);
   ok(await q.$$eval('.entry', a => a.length) === cnt, 'merge persisted after reload');
   await B.browser.close();
+
+  console.log('14. Projection from the log + smart quick log');
+  await go('race');
+  const fcTxt = await txt('.fc');
+  ok(fcTxt.includes('Race-day projection') || fcTxt.toLowerCase().includes('race-day projection'), 'projection panel on the race page');
+  ok((await txt('.fc .fcbox:nth-child(1) b')) === fmt(simTotal), 'today’s level = the fully measured rehearsal: ' + fmt(simTotal));
+  const projT = sec(await txt('.fc .fcbox.hi b')), shownPl = +(await txt('.fc .fcbox:nth-child(3) b')).replace(/[^\d]/g, '');
+  const N28 = F26.length + (F26.length - F25.length) * 2, expPl = 1 + Math.round(F26.filter(x => x.total < projT).length / F26.length * N28);
+  ok(shownPl === expPl, `Toronto 2028 place re-derived from raw results: ~#${expPl} of ~${N28} for ${fmt(projT)}`);
+  ok((await txt('.fc')).includes('not a result'), 'projection labelled as not a result');
+  await p.click('.fab'); await p.waitForTimeout(150);
+  const prev = async v => { await p.fill('#qin', v); await p.waitForTimeout(120); return txt('#qprev') };
+  ok((await prev('sled push 2:05 then 4:20')).includes('Team · Sled push · 2:05 + next km 4:20'), 'quick log: “sled push 2:05 then 4:20” → team split + next run');
+  ok((await prev('full sim 1:08:40')).includes('race rehearsal · 1:08:40'), 'quick log: “full sim 1:08:40” → rehearsal');
+  const yest = await prev('Josh 45 min easy run yesterday');
+  ok(yest.includes('Josh · Easy run · 45 min'), 'quick log: “Josh 45 min easy run yesterday” → session for Josh');
+  ok((await prev('Josh 500 ski 1:52')).includes('Josh · 500 m SkiErg · 1:52'), 'quick log: “Josh 500 ski 1:52” → SkiErg benchmark');
+  ok((await prev('21:30')).includes('not what it was for'), 'quick log: a bare time asks what it was');
+  ok((await prev('Anthony 5k 21:00')).includes('Projection'), 'live preview shows the projection change before saving');
+  await p.click('#msave'); await p.waitForTimeout(250);
+  const impTxt = await txt('#mf');
+  ok((await p.textContent('#mt')) === 'Logged' && /personal best/i.test(impTxt) && impTxt.includes('21:00'), 'after saving: “what changed” sheet with the personal best');
+  ok(/Projected race day/i.test(impTxt) && /Projected place/i.test(impTxt), 'the same entry updates projected time and projected place');
+  await p.screenshot({path: path.join(shots, 'acc-impact.png')});
+  await p.click('#msave'); await p.waitForTimeout(150);
+  ok(!(await p.isVisible('#dlg[open]')), 'Done closes the sheet');
+  await go('athletes'); await p.click('[data-act="ath:Anthony"]');
+  ok((await txt('#view table')).includes('21:00'), 'quick-logged 5 km appears on Anthony’s profile');
+  await go('budget');
+  ok((await txt('.seg em.now')).includes('Now ~'), 'budget shows today’s level per segment');
+  await go('plan');
+  ok(!(await p.$('.timeline')) && (await p.$$eval('.rail button', b => b.every(x => x.scrollWidth <= x.clientWidth + 1))), 'plan phases: no clipped labels');
+  await go('setup'); await p.fill('[name=race]', '2028-01-01'); await p.click('[data-form=setup] button.y'); await p.waitForTimeout(200); await go('plan');
+  ok(await p.$('.ptl') && (await p.textContent('.rail')).includes('Jan 1'), 'with a race date: real-length timeline + dates on each phase');
 
   ok(A.errors.length === 0, 'no script errors' + (A.errors.length ? ': ' + A.errors.join('; ') : ''));
   await A.browser.close();

@@ -183,10 +183,58 @@ function persistLocal() { try { localStorage.setItem(LS2, JSON.stringify({savedA
 
 // ---------- shared backend (claude.ai artifact db) ----------
 const Sync = {db: null, mode: 'device', status: '', outbox: new Set(), ready: false};
+// Self-hosted server (Railway): same calls as the artifact db, backed by /api with a team passcode.
+const KEY_LS = 'race-room-team-key';
+const Server = {available: false, key: ''};
+try { Server.key = localStorage.getItem(KEY_LS) || '' } catch { /* storage blocked */ }
+function httpDb(key) {
+  const docSubs = [], collSubs = [], meta = {fromCache: false, hasPendingWrites: false};
+  let cache = null, rev = -1, timer = 0, pending = 0, started = false;
+  const clone = o => o == null ? undefined : JSON.parse(JSON.stringify(o));
+  async function api(method, p, body) {
+    const r = await fetch('api/' + p, {method, cache: 'no-store', headers: {'content-type': 'application/json', 'x-team-key': key}, body: body === undefined ? undefined : JSON.stringify(body)});
+    if (!r.ok) throw Object.assign(Error('HTTP ' + r.status), {code: r.status === 401 ? 'wrong passcode' : r.status === 413 ? 'quota_exceeded' : r.status === 429 ? 'too many tries' : 'server ' + r.status});
+    return r.json();
+  }
+  function deliver() {
+    for (const s of docSubs) s.next({id: 'settings', exists: !!cache.settings, data: () => clone(cache.settings), metadata: meta});
+    const docs = Object.entries(cache.entries || {}).map(([id, b]) => ({id, exists: true, data: () => clone(b), metadata: meta}));
+    for (const s of collSubs) s.next({docs, size: docs.length, empty: !docs.length, metadata: meta});
+  }
+  async function poll() {
+    clearTimeout(timer);
+    try {
+      const s = await api('GET', 'state?since=' + rev);
+      if (!pending && s.changed !== false && s.rev > rev) { cache = s; rev = s.rev; deliver() }
+    } catch (e) { if (!cache) { for (const s of [...docSubs, ...collSubs]) if (s.err) s.err(e); return } }
+    timer = setTimeout(poll, document.hidden ? 30000 : 5000);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && cache) poll() });
+  const write = async (method, p, body) => { pending++; try { await api(method, p, body) } finally { pending--; if (!pending) poll() } };
+  const start = () => { if (!started) { started = true; queueMicrotask(poll) } };
+  const ref = p => ({
+    set: b => write('PUT', p === 'team/settings' ? 'settings' : 'entries/' + encodeURIComponent(p.split('/').pop()), b),
+    delete: () => write('DELETE', 'entries/' + encodeURIComponent(p.split('/').pop())),
+    onSnapshot(next, err) { docSubs.push({next, err}); start(); return () => {} }});
+  return {doc: ref, collection: c => ({doc: id => ref(c + '/' + id), onSnapshot(next, err) { collSubs.push({next, err}); start(); return () => {} }})};
+}
+async function serverDb() {
+  if (!/^https?:$/.test(location.protocol) || window.claude) return null;
+  let h = null;
+  try { const r = await fetch('api/health', {cache: 'no-store'}); if (r.ok) h = await r.json() } catch { return null }
+  if (!h || h.app !== 'race-room') return null;
+  Server.available = !!h.sync;
+  if (!h.sync) return null;
+  if (!Server.key) { Sync.status = 'Saving on this phone only. Enter the team passcode in Setup to share the log.'; render(); return null }
+  return httpDb(Server.key);
+}
 async function initShared() {
-  for (let i = 0; i < 20 && !(window.claude && typeof window.claude.use === 'function'); i++) await new Promise(r => setTimeout(r, 150));
-  if (!window.claude || typeof window.claude.use !== 'function') return;
-  let db = null; try { db = await window.claude.use('db') } catch { db = null }
+  let db = await serverDb();
+  if (!db && !Server.available) {
+    for (let i = 0; i < 20 && !(window.claude && typeof window.claude.use === 'function'); i++) await new Promise(r => setTimeout(r, 150));
+    if (!window.claude || typeof window.claude.use !== 'function') return;
+    try { db = await window.claude.use('db') } catch { db = null }
+  }
   if (!db) return;
   Sync.db = db; Sync.mode = 'connecting'; render();
   const timer = setTimeout(() => { if (!Sync.ready) { Sync.status = 'Shared workspace not reachable yet. Saving on this device.'; render() } }, 10000);
@@ -719,6 +767,8 @@ function viewSetup() {
   const eqSel = k => `<select name="eq_${k}"><option value="" ${p.eq[k] === null ? 'selected' : ''}>Not sure</option><option value="1" ${p.eq[k] === true ? 'selected' : ''}>Yes</option><option value="0" ${p.eq[k] === false ? 'selected' : ''}>No</option></select>`;
   return `<h1>Setup</h1><p class="lede">Everything here is optional. Skip what you don’t know; the plan uses sensible defaults and labels them.</p>
   <form class="panel sec" data-form="setup">${setupFields(s, eqSel)}<div class="dact">${'<button class="btn y">Save setup</button>'}</div></form>
+  ${Server.available ? `<section class="panel sec"><h3>Shared team log</h3><p class="small muted">${Sync.mode === 'shared' ? 'Connected: both phones see the same log.' : 'Enter the team passcode (TEAM_KEY on Railway) so both phones share one log. Records already on this phone are uploaded.'}</p>
+  <form data-form="teamkey" class="duo"><label class="f">Team passcode<input type="password" name="key" autocomplete="current-password" required placeholder="${Server.key ? 'Saved. Type to change' : ''}"></label><div class="dact"><button class="btn y">Connect</button>${Server.key ? act('forgetkey', 'Forget', 'btn ghost') : ''}</div></form></section>` : ''}
   <section class="panel sec"><h3>Storage</h3><p class="small muted">${Sync.mode === 'shared' ? 'Shared workspace connected: entries from both phones appear here.' : 'Saved in this browser (localStorage). Your Race Room v1 data was carried over and left untouched as a backup.'}</p></section>`;
 }
 function setupFields(s, eqSel) {
@@ -845,6 +895,7 @@ async function handle(cmd, el) {
   else if (a === 'sim') openForm('sim');
   else if (a === 'targets') openForm('targets', b);
   else if (a === 'export') exportFile();
+  else if (a === 'forgetkey') { try { localStorage.removeItem(KEY_LS) } catch { /* ignore */ } location.reload() }
   else if (a === 'copy') { try { await navigator.clipboard.writeText(packText()); toast('Copied. Paste it into your partner’s Import box.') } catch { toast('Copy was blocked; use Export instead.') } }
   else if (a === 'import') importForm();
   else if (a === 'del') modal('Delete entry?', '<p>This removes the entry from the log' + (Sync.mode === 'shared' ? ' for both of you' : '') + '. It cannot be undone.</p>', (f, n) => { n[b] = n[b].filter(e => e.id !== c); n.deleted.push(c) }, 'Delete');
@@ -880,6 +931,7 @@ document.addEventListener('toggle', e => { if (e.target.matches?.('details.hand'
 document.addEventListener('submit', async e => {
   const f = e.target; e.preventDefault();
   if (f.dataset.form === 'clock') { try { ui.draft = parseTime(new FormData(f).get('t')); ui.editing = false; render() } catch (err) { toast(err.message) } return }
+  if (f.dataset.form === 'teamkey') { const k = String(new FormData(f).get('key') || '').trim(); if (!k) return toast('Enter the passcode.'); try { localStorage.setItem(KEY_LS, k) } catch { return toast('This browser blocks storage.') } location.reload(); return }
   if (f.dataset.form === 'setup') { try { await commit(n => applySetup(new FormData(f), n)); toast('Setup saved.') } catch (err) { toast(err.message) } return }
   if (f.id === 'mform') {
     if (ui.saving) return; ui.saving = true; const btn = $('#msave'); btn.disabled = true;

@@ -1,0 +1,13 @@
+{
+  "name": "race-room",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Race Room: HYROX doubles training app for Josh & Anthony",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "rebuild": "python3 build.py",
+    "test": "node tests/acceptance.js && node tests/shared.js && node tests/server.js"
+  },
+  "engines": { "node": ">=18" }
+}

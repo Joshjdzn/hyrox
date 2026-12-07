@@ -2,3 +2,4 @@ tests/shots/
 node_modules/
 cache/
 __pycache__/
+.data/

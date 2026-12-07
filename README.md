@@ -2,8 +2,18 @@
 
 Training app for Josh & Anthony, HYROX Men's Open Doubles 2028. One file: `index.html`.
 
+## Deploy on Railway
+1. railway.com → **New Project → Deploy from GitHub repo** → `joshjdzn/hyrox` (branch `main`).
+2. Service → **Variables** → add `TEAM_KEY` = a passcode you and Anthony share.
+3. Service → right-click → **Attach Volume**, mount path `/data` (keeps the log across redeploys).
+4. Service → **Settings → Networking → Generate Domain**.
+5. Open the URL on both phones → **Setup → Shared team log** → enter the passcode.
+
+Runs `node server.js` (no dependencies). Health check: `/api/health`.
+
 ## Use
-- Open `index.html` on a phone (or the published claude.ai artifact).
+- Railway URL: both phones share one log (passcode in Setup).
+- Or open `index.html` on a phone, or the published claude.ai artifact.
 - Published artifact: records sync between both of you (shared team log).
 - Opened as a plain file: records stay on that device. Use **Log → Export / Import** to merge between phones.
 - Records from the old v1 app (`race-room-josh-anthony-v1`) are read and merged automatically.
@@ -34,6 +44,7 @@ Edit `STANDARDS_SEASON`, `STATIONS` and `RUN_SPEC` in `src/data.js`, then `pytho
 ```
 node tests/acceptance.js   # full acceptance walk-through
 node tests/shared.js       # two phones on the shared log
+node tests/server.js       # Railway server: passcode, two phones, restart
 node tests/smoke.js        # every view, phone + desktop
 node tests/contrast.js     # text contrast
 ```

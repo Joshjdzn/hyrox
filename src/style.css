@@ -416,3 +416,11 @@ details.why summary{cursor:pointer;color:var(--ink2);font-weight:600;font-size:1
 
 [hidden]{display:none!important}
 .grid2{align-items:start}
+/* watch sync */
+.warn-t{color:var(--warn)}
+.wrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid rgba(235,232,223,.07)}
+.wrow .row{gap:10px;flex-wrap:nowrap}
+ol.steps{padding-left:20px;margin:8px 0 0}ol.steps li{margin:4px 0}
+.sugg{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:16px 18px;border-radius:18px;border:1px solid rgba(255,230,0,.35);
+  background:linear-gradient(180deg,rgba(255,230,0,.08),rgba(255,230,0,.02)),var(--gl);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.sugg>div:first-child{flex:1 1 260px}.sugg p{margin:6px 0 0}

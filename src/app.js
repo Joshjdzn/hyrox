@@ -110,7 +110,8 @@ const base = e => e && typeof e === 'object' && typeof e.id === 'string' && e.id
   ? {id: e.id, date: e.date, created: Number.isFinite(e.created) ? e.created : utc(e.date), note: str(e.note, 550)} : null;
 const CLEAN = {
   logs: e => { const b = base(e); return b && [...NAMES, 'Team'].includes(e.who) && typeof e.title === 'string' && e.title.trim() && Number.isInteger(e.minutes) && e.minutes >= 1 && e.minutes <= 1440
-    ? {...b, who: e.who, title: str(e.title, 80), minutes: e.minutes, ...(typeof e.session === 'string' ? {session: str(e.session, 20)} : {})} : null },
+    ? {...b, who: e.who, title: str(e.title, 80), minutes: e.minutes, ...(typeof e.session === 'string' ? {session: str(e.session, 20)} : {}),
+      ...(e.src === 'strava' ? {src: 'strava', sport: str(e.sport, 30), ...(Number.isInteger(e.dist) && e.dist >= 0 && e.dist < 1e6 ? {dist: e.dist} : {}), ...(isT(e.best5k) ? {best5k: e.best5k} : {})} : {})} : null },
   bench: e => { const b = base(e); return b && NAMES.includes(e.who) && METRICS.some(m => m.k === e.key) && isT(e.value) ? {...b, who: e.who, key: e.key, value: e.value} : null },
   team: e => { const b = base(e); return b && /^[0-7]$/.test(String(e.key)) && isT(e.value) ? {...b, key: String(e.key), value: e.value,
     ...(isT(e.next) ? {next: e.next} : {}), ...(NAMES.includes(e.opener) ? {opener: e.opener} : {}), ...(Number.isInteger(e.share) && e.share >= 0 && e.share <= 100 ? {share: e.share} : {})} : null },
@@ -219,14 +220,23 @@ function httpDb(key) {
     onSnapshot(next, err) { docSubs.push({next, err}); start(); return () => {} }});
   return {doc: ref, collection: c => ({doc: id => ref(c + '/' + id), onSnapshot(next, err) { collSubs.push({next, err}); start(); return () => {} }})};
 }
+async function serverApi(method, p, body) {
+  const r = await fetch('api/' + p, {method, cache: 'no-store', headers: {'content-type': 'application/json', 'x-team-key': Server.key}, body: body === undefined ? undefined : JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Error(j.error || 'Server error ' + r.status);
+  return j;
+}
+async function watchStatus() { try { Server.watch = await serverApi('GET', 'strava'); if (['setup', 'log'].includes(route())) render() } catch { /* offline */ } }
 async function serverDb() {
   if (!/^https?:$/.test(location.protocol) || window.claude) return null;
   let h = null;
   try { const r = await fetch('api/health', {cache: 'no-store'}); if (r.ok) h = await r.json() } catch { return null }
   if (!h || h.app !== 'race-room') return null;
-  Server.available = !!h.sync;
+  Object.assign(Server, {available: !!h.sync, passcode: !!h.passcode, storage: h.storage, strava: !!h.strava});
   if (!h.sync) return null;
-  if (!Server.key) { Sync.status = 'Saving on this phone only. Enter the team passcode in Setup to share the log.'; render(); return null }
+  if (h.passcode && !Server.key) { Sync.status = 'Saving on this phone only. Enter the team passcode in Setup to share the log.'; render(); return null }
+  if (h.storage === 'temporary') Sync.note = 'Server storage resets on redeploy until a Railway volume is attached. Each phone keeps a copy and re-uploads it.';
+  if (h.strava) watchStatus();
   return httpDb(Server.key);
 }
 async function initShared() {
@@ -359,7 +369,7 @@ function nextUp(s) {
 // ---------- rendering ----------
 const ROUTES = {race: 'Race', budget: 'Budget', athletes: 'Athletes', plan: 'Plan', log: 'Log', compare: 'Compare', setup: 'Setup'};
 const TABS = [['race', 'Race', 'race'], ['budget', 'Budget', 'budget'], ['athletes', 'Athletes', 'team'], ['plan', 'Plan', 'plan'], ['log', 'Log', 'log']];
-const route = () => { const h = location.hash.slice(1); return ROUTES[h] ? h : 'race' };
+const route = () => { const h = location.hash.slice(1).split('?')[0]; return ROUTES[h] ? h : 'race' };
 const act = (a, label, cls = 'btn') => `<button type="button" class="${cls}" data-act="${esc(a)}">${label}</button>`;
 const av = n => `<span class="av ${n === 'Anthony' ? 'a' : ''}">${esc(n[0])}</span>`;
 const target = () => ui.draft ?? state.goal;
@@ -801,7 +811,7 @@ function viewPlan() {
 // ----- Log -----
 function activity() {
   const s = state, out = [];
-  for (const x of s.logs) out.push({...x, kind: 'logs', line: x.title, val: x.minutes + ' min', who: x.who, type: 'Session'});
+  for (const x of s.logs) out.push({...x, kind: 'logs', line: x.title, val: x.minutes + ' min', who: x.who, type: x.src === 'strava' ? 'Watch · ' + (x.sport || 'activity') : 'Session'});
   for (const x of s.bench) out.push({...x, kind: 'bench', line: METRICS.find(m => m.k === x.key).name, val: fmt(x.value), type: 'Benchmark'});
   for (const x of s.team) out.push({...x, kind: 'team', line: STATIONS[+x.key].name + (x.next ? ` + next km ${fmt(x.next)}` : ''), val: fmt(x.value), who: 'Team', type: 'Team split'});
   for (const x of sims(s)) out.push({...x, kind: 'sims', line: x.total ? 'Race rehearsal' : 'Partial rehearsal', val: x.total ? fmt(x.total) : [x.runSum, x.stSum, x.rox].filter(Number.isFinite).map(fmt).join(' / '), who: 'Team', type: 'Rehearsal'});
@@ -810,11 +820,32 @@ function activity() {
 function viewLog() {
   const rows = activity().filter(x => ui.filter === 'All' || x.who === ui.filter);
   return `<h1>Training log</h1><p class="lede">Sessions, individual tests, team station splits and rehearsals. ${Sync.mode === 'shared' ? 'Shared between both of you.' : 'Stored on this device.'}</p>
-  <div class="row sec">${act('log', 'Log session', 'btn y')}${act('team', 'Team split', 'btn')}${act('sim', 'Rehearsal', 'btn')}${act('bench', 'Benchmark', 'btn')}</div>
+  <div class="row sec">${act('log', 'Log session', 'btn y')}${act('team', 'Team split', 'btn')}${act('sim', 'Rehearsal', 'btn')}${act('bench', 'Benchmark', 'btn')}${Server.available ? `<a class="link" href="#setup">${Server.watch && NAMES.some(n => Server.watch.athletes?.[n]?.connected) ? 'Garmin watch sync ✓' : 'Connect Garmin watch →'}</a>` : ''}</div>
+  ${watchSuggestions().map(l => `<div class="sugg sec"><div><span class="tag meas">From ${esc(l.who)}’s watch</span><p><b>${esc(l.who)} ran a ${fmt(l.best5k)} 5 km</b> inside “${esc(l.title)}” on ${esc(shortDay(l.date))}. Count it as a 5 km test?</p><p class="tiny dim">Tests are best on rested legs and the same route; a 5 km inside a longer run is usually a bit slower.</p></div><div class="row">${act('w5:' + l.id, 'Add as 5 km test', 'btn sm y')}${act('w5no:' + l.id, 'Not a test', 'btn sm ghost')}</div></div>`).join('')}
   <section class="panel sec"><div class="pills">${['All', ...NAMES, 'Team'].map(n => `<button class="pill" data-act="filter:${n}" aria-pressed="${ui.filter === n}">${n}</button>`).join('')}</div>
   ${rows.length ? rows.map(x => `<div class="entry"><div><b>${esc(x.line)}</b><div class="small dim">${esc(dayLabel(x.date))} · ${esc(x.who)} · ${x.type}</div>${x.note ? `<p class="small muted">${esc(x.note)}</p>` : ''}</div><div style="text-align:right"><span class="tag ${x.kind === 'logs' ? '' : 'meas'}">${esc(x.val)}</span><br>${act(`del:${x.kind}:${x.id}`, 'Delete', 'link tiny')}</div></div>`).join('') : '<p class="empty">Nothing logged yet. Your first session or test appears here.</p>'}</section>
   <section class="panel sec"><h2>Team data</h2><p class="small muted">${Sync.mode === 'shared' ? 'Entries sync through the shared workspace. Export still gives you a backup file.' : 'This copy lives in this browser only. Export after training; your partner imports it to combine both phones. Each entry is counted once, however often you import.'}</p>
   <div class="row">${act('export', 'Export team data', 'btn')}${act('copy', 'Copy as text', 'btn ghost')}${act('import', 'Import / merge', 'btn')}</div></section>`;
+}
+
+
+// ----- Watch sync (Garmin → Strava → Race Room) -----
+function watchPanel() {
+  if (!Server.available) return '';
+  const W = Server.watch;
+  if (!Server.strava) return `<section class="panel sec" id="watch"><h3>Garmin watch</h3><p class="small muted">Not switched on yet. Garmin only shares data with approved companies, so Race Room reads your watch through Strava: Garmin Connect uploads every activity to Strava automatically, and Race Room imports it from there.</p>
+    <ol class="small muted steps"><li>On strava.com/settings/api create an app. Authorization Callback Domain: <b>${esc(location.hostname)}</b></li><li>In Railway → Variables add <b>STRAVA_CLIENT_ID</b> and <b>STRAVA_CLIENT_SECRET</b> from that page.</li><li>In the Garmin Connect app: Settings → Connected Apps → Strava → connect.</li><li>Come back here and tap Connect for each of you.</li></ol></section>`;
+  const row = n => { const a = W?.athletes?.[n] || {}; return `<div class="wrow"><div class="row">${av(n)}<div><b>${n}</b><div class="tiny dim">${a.connected ? `Strava${a.name ? ' · ' + esc(a.name) : ''} · ${a.count} imported${a.lastSync ? ' · synced ' + esc(ago(a.lastSync)) : ''}` : 'Not connected'}</div>${a.error ? `<div class="tiny warn-t">${esc(a.error)}</div>` : ''}</div></div>
+    ${a.connected ? act('wdis:' + n, 'Disconnect', 'btn sm ghost') : act('wcon:' + n, 'Connect', 'btn sm y')}</div>` };
+  return `<section class="panel sec" id="watch"><div class="row between"><h3>Garmin watch</h3>${W && NAMES.some(n => W.athletes?.[n]?.connected) ? act('wsync', 'Sync now', 'btn sm') : ''}</div>
+    <p class="small muted">Through Strava: turn on Garmin Connect → Settings → Connected Apps → Strava once, then connect here. New activities arrive every 15 minutes as sessions; runs with a fast 5 km inside are offered as tests on the Log.</p>
+    ${W ? NAMES.map(row).join('') : '<p class="tiny dim">Checking…</p>'}</section>`;
+}
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago' };
+function watchSuggestions() { // runs from the watch with a 5 km best effort, not yet turned into a test (or dismissed)
+  const s = state, cut = addDays(localDate(), -30);
+  return s.logs.filter(l => l.src === 'strava' && l.best5k && l.date >= cut && NAMES.includes(l.who) && !s.bench.some(b => b.id === 'w5-' + l.id) && !s.deleted.includes('w5-' + l.id))
+    .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
 }
 
 // ----- Setup -----
@@ -823,9 +854,10 @@ function viewSetup() {
   const eqSel = k => `<select name="eq_${k}"><option value="" ${p.eq[k] === null ? 'selected' : ''}>Not sure</option><option value="1" ${p.eq[k] === true ? 'selected' : ''}>Yes</option><option value="0" ${p.eq[k] === false ? 'selected' : ''}>No</option></select>`;
   return `<h1>Setup</h1><p class="lede">Everything here is optional. Skip what you don’t know; the plan uses sensible defaults and labels them.</p>
   <form class="panel sec" data-form="setup">${setupFields(s, eqSel)}<div class="dact">${'<button class="btn y">Save setup</button>'}</div></form>
-  ${Server.available ? `<section class="panel sec"><h3>Shared team log</h3><p class="small muted">${Sync.mode === 'shared' ? 'Connected: both phones see the same log.' : 'Enter the team passcode (TEAM_KEY on Railway) so both phones share one log. Records already on this phone are uploaded.'}</p>
+  ${watchPanel()}
+  ${Server.available && Server.passcode ? `<section class="panel sec"><h3>Shared team log</h3><p class="small muted">${Sync.mode === 'shared' ? 'Connected: both phones see the same log.' : 'This server is locked with a passcode (REQUIRE_PASSCODE). Enter it once on this phone.'}</p>
   <form data-form="teamkey" class="duo"><label class="f">Team passcode<input type="password" name="key" autocomplete="current-password" required placeholder="${Server.key ? 'Saved. Type to change' : ''}"></label><div class="dact"><button class="btn y">Connect</button>${Server.key ? act('forgetkey', 'Forget', 'btn ghost') : ''}</div></form></section>` : ''}
-  <section class="panel sec"><h3>Storage</h3><p class="small muted">${Sync.mode === 'shared' ? 'Shared workspace connected: entries from both phones appear here.' : 'Saved in this browser (localStorage). Your Race Room v1 data was carried over and left untouched as a backup.'}</p></section>`;
+  <section class="panel sec"><h3>Storage</h3><p class="small muted">${Sync.mode === 'shared' ? 'Saved automatically to the shared team log: every phone that opens this app sees the same data, no setup needed. This phone also keeps its own copy.' : 'Saved in this browser (localStorage). Your Race Room v1 data was carried over and left untouched as a backup.'}</p>${Sync.note ? `<p class="small warn-t">${esc(Sync.note)}</p>` : ''}</section>`;
 }
 function setupFields(s, eqSel) {
   const p = s.profile;
@@ -973,6 +1005,15 @@ async function handle(cmd, el) {
   else if (a === 'simmode') { ui.simMode = +b; openForm('sim') }
   else if (a === 'log') openForm('log', b);
   else if (a === 'quick') openForm('quick');
+  else if (a === 'wcon') { try { const r = await serverApi('POST', 'strava/start', {who: b}); location.href = r.url } catch (e) { toast(e.message) } }
+  else if (a === 'wdis') { modal(`Disconnect ${b}’s watch?`, '<p>Stops importing new activities. Sessions already imported stay in the log.</p>', () => {}, 'Disconnect'); onSubmit.direct = async () => { Server.watch = await serverApi('POST', 'strava/disconnect', {who: b}) } }
+  else if (a === 'wsync') { el.disabled = true; try { const r = await serverApi('POST', 'strava/sync'); Server.watch = r; toast(r.added ? `${r.added} new activit${r.added === 1 ? 'y' : 'ies'} from the watch.` : 'Up to date.'); render() } catch (e) { toast(e.message) } finally { el.disabled = false } }
+  else if (a === 'w5' || a === 'w5no') {
+    const id = cmd.slice(a.length + 1), l = state.logs.find(x => x.id === id); if (!l) return;
+    if (a === 'w5no') { await commit(n => { n.deleted.push('w5-' + id) }); return }
+    const before = snapshot(state); await commit(n => { n.bench.push({id: 'w5-' + id, who: l.who, key: 'five', date: l.date, created: l.created + 1, value: l.best5k, note: 'From the watch: fastest 5 km inside “' + l.title + '”'}) });
+    showImpact({kind: 'bench', e: state.bench.find(x => x.id === 'w5-' + id)}, impact(before, snapshot(state), state, {kind: 'bench'}));
+  }
   else if (a === 'bench') openForm('bench', b, {key: c});
   else if (a === 'team') openForm('team', b);
   else if (a === 'sim') openForm('sim');
@@ -1023,6 +1064,7 @@ document.addEventListener('submit', async e => {
     if (ui.saving) return; ui.saving = true; const btn = $('#msave'); btn.disabled = true;
     try {
       const fd = new FormData(f), before = snapshot(state), ids = new Set(KINDS.flatMap(k => state[k].map(x => x.id)));
+      if (onSubmit.direct) { await onSubmit.direct(); $('#dlg').close(); render(); return }
       await commit(n => onSubmit(fd, n));
       const news = KINDS.flatMap(k => state[k].filter(x => !ids.has(x.id)).map(x => ({kind: k, e: x}))), added = news.length === 1 ? news[0] : null;
       if (added) showImpact(added, impact(before, snapshot(state), state, added));
@@ -1035,10 +1077,15 @@ document.addEventListener('submit', async e => {
 $('#dlg').addEventListener('close', () => { $('#mcancel').textContent = 'Cancel'; $('#mcancel').hidden = false; ui.impactOpen = false; if (!state.profile.onboarded && onSubmit && $('#mt').textContent.startsWith('Welcome')) commit(n => { n.profile.onboarded = true }) });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.editing) { ui.editing = false; render() } });
 let lastW = innerWidth; window.addEventListener('resize', () => { clearTimeout(ui.rz); ui.rz = setTimeout(() => { if (Math.abs(innerWidth - lastW) > 40 && route() === 'race' && !$('#dlg').open && !ui.editing) { lastW = innerWidth; render() } }, 250) });
-window.addEventListener('hashchange', () => { ui.editing = false; render(); window.scrollTo(0, 0) });
+function stravaReturn() {
+  const m = location.hash.match(/strava=([a-z]+)/); if (!m) return;
+  toast({ok: 'Watch connected. Importing the last 60 days…', denied: 'Strava access was not granted.', scope: 'Allow “View data about your activities” to import them.', expired: 'That took too long. Tap Connect again.', failed: 'Could not connect to Strava. Try again.'}[m[1]] || 'Strava: ' + m[1]);
+  history.replaceState(null, '', '#setup'); if (m[1] === 'ok') { setTimeout(watchStatus, 2500); setTimeout(watchStatus, 8000) }
+}
+window.addEventListener('hashchange', () => { if (['setup', 'log'].includes(route()) && Server.strava) watchStatus(); stravaReturn(); ui.editing = false; render(); window.scrollTo(0, 0) });
 window.addEventListener('storage', e => { if (e.key === LS2 && Sync.mode !== 'shared') { loadLocal(); render() } });
 
 loadLocal();
 render();
 if (!state.profile.onboarded) openForm('onboard');
-initShared();
+initShared().then(stravaReturn);

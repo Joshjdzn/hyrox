@@ -85,7 +85,7 @@ const v1 = {revision: 'r1', state: {date: '', city: '', start: '2026-12-07', pha
   await go('budget');
   await p.fill('[data-seg=st1]', '2:05'); await p.press('[data-seg=st1]', 'Tab'); await p.waitForTimeout(150);
   await p.click('[data-act="lock:st1"]'); await p.waitForTimeout(150);
-  ok((await txt('.absorb')).includes('Locked · 1 of 17'), 'sled push locked at 2:05');
+  ok((await txt('.absorb')).toLowerCase().includes('locked · 1 of 17'), 'sled push locked at 2:05');
   ok((await txt('.absorb')).includes(fmt(3750 - 125)), 'open segments must absorb 1:02:30 − 2:05 = ' + fmt(3750 - 125));
   await p.click('[data-act=fit]'); await p.waitForTimeout(150);
   const planned = await p.$eval('#trio div:nth-child(2) strong', e => e.textContent);
@@ -114,10 +114,10 @@ const v1 = {revision: 'r1', state: {date: '', city: '', start: '2026-12-07', pha
   const simTotal = runs.concat(sts, ['5:10']).map(sec).reduce((a, b) => a + b);
   ok((await txt('#trio div:nth-child(3) strong')) === fmt(simTotal), 'latest rehearsal shown as third number: ' + fmt(simTotal));
   await go('race');
-  const ft = await txt('#view');
-  ok(ft.includes('Where we find ' + fmt(simTotal - 3750)), 'gap from rehearsal to 1:02:30 shown: ' + fmt(simTotal - 3750));
-  ok(ft.includes('Biggest opportunity') && ft.includes('Test it:'), 'biggest measured opportunity + one workout recommended');
-  ok(ft.includes('Splits behind this'), 'shows the recorded splits behind the recommendation');
+  const ft = (await txt('#view')).toLowerCase();
+  ok(ft.includes('where we find ' + fmt(simTotal - 3750)), 'gap from rehearsal to 1:02:30 shown: ' + fmt(simTotal - 3750));
+  ok(ft.includes('biggest opportunity') && ft.includes('test it:'), 'biggest measured opportunity + one workout recommended');
+  ok(ft.includes('splits behind this'), 'shows the recorded splits behind the recommendation');
   await p.click('.board [data-act^=cmpteam]'); await p.waitForTimeout(200);
   const cmp = await txt('#view');
   ok(/This pair finished \d+:\d\d (ahead of|behind) your rehearsal/.test(cmp), 'side-by-side insight: ' + (cmp.match(/This pair[^.]*\./) || [''])[0]);
